@@ -11,6 +11,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from typing import Any, Callable
 
+from . import library
 from .dialogs import CovenantCheckDialog, dark_scrollbar
 from .game import GameData
 from .paths import load_settings, save_settings, settings_path
@@ -42,10 +43,16 @@ class PresetEditor:
         game: GameData,
         preset_path: Path,
         on_saved: Callable[[Path], None] | None = None,
+        on_check_library: Callable[[str], None] | None = None,
+        on_closed: Callable[[], None] | None = None,
+        library_info: "library.LibraryInfo | None" = None,
     ):
         self.game = game
         self.path = Path(preset_path)
         self.on_saved = on_saved
+        self.on_check_library = on_check_library
+        self.on_closed = on_closed
+        self.library_info = library_info
         self.data = StackerPreset.load(self.path, game)
         self.settings = load_settings()
         self.proxy_var = tk.StringVar(value=str(self.settings.get("proxy") or ""))
@@ -116,8 +123,29 @@ class PresetEditor:
             bg=BG, fg=MUTED, font=FONT_SMALL, anchor="w", wraplength=900, justify="left",
         ).pack(fill="x", padx=12, pady=(0, 4))
 
+        lib_box = tk.Frame(self.tab_update, bg=PANEL)
+        lib_box.pack(fill="x", padx=12, pady=(16, 6))
+        lib_row = tk.Frame(lib_box, bg=PANEL)
+        lib_row.pack(fill="x")
+        tk.Label(lib_row, text="资料库", bg=PANEL, fg=TEXT, font=FONT).pack(side="left", padx=(10, 8), pady=6)
+        self.library_label = tk.Label(
+            lib_row, text="", bg=PANEL, fg=MUTED, font=FONT_SMALL, anchor="w",
+        )
+        self.library_label.pack(side="left", pady=6)
+        tk.Button(
+            lib_row, text="检查资料库", command=self._check_library, bg=BG, fg=ACCENT,
+            activebackground=BORDER, activeforeground=TEXT, relief="flat", bd=0,
+            font=FONT_SMALL, padx=10, pady=3, cursor="hand2",
+        ).pack(side="right", padx=8, pady=6)
+        tk.Label(
+            lib_box,
+            text="干员盟约 / 特质的新赛季数据可以从仓库更新；检测和下载都走下面的代理。软件更新时也会带上最新资料库。",
+            bg=PANEL, fg=MUTED, font=FONT_SMALL, anchor="w", justify="left", wraplength=900,
+        ).pack(fill="x", padx=10, pady=(0, 5))
+        self._update_library_label()
+
         proxy_box = tk.Frame(self.tab_update, bg=PANEL)
-        proxy_box.pack(fill="x", padx=12, pady=(16, 6))
+        proxy_box.pack(fill="x", padx=12, pady=(6, 6))
         proxy_row = tk.Frame(proxy_box, bg=PANEL)
         proxy_row.pack(fill="x")
         tk.Label(proxy_row, text="更新代理", bg=PANEL, fg=TEXT, font=FONT).pack(side="left", padx=(10, 8), pady=6)
@@ -346,6 +374,33 @@ class PresetEditor:
         self.selected = set(default_names(self.game))
         self._sync_checks(f"已重置为默认名单（{len(self.selected)} 人）；点保存写入")
 
+    # ------------------------------------------------------------ library
+    def _update_library_label(self) -> None:
+        if not hasattr(self, "library_label"):
+            return
+        text = self.library_info.label if self.library_info is not None else "未加载"
+        self.library_label.configure(text=f"资料库：{text}")
+
+    def _check_library(self) -> None:
+        if self.on_check_library is None:
+            self.status.configure(text="资料库检查只在本程序里可用", fg=MUTED)
+            return
+        self.on_check_library(self.proxy_var.get().strip())
+        self.status.configure(text="检查资料库中…（结果会弹窗）", fg=MUTED)
+
+    def reload_data(self, game: GameData, info: "library.LibraryInfo | None" = None) -> None:
+        """资料库更新后刷新编辑器：名单按新干员表裁剪，默认名单也换新。"""
+        self.game = game
+        self.operators = all_operators(game)
+        names = {op.name for op in self.operators}
+        self.selected &= names
+        self.overrides = {k: v for k, v in self.overrides.items() if k in names}
+        if info is not None:
+            self.library_info = info
+        self._update_library_label()
+        self._refresh()
+        self.status.configure(text="资料库已更新，名单已按新数据刷新", fg=OK)
+
     # ------------------------------------------------------------ save
     def _names_in_order(self) -> list[str]:
         return [op.name for op in self.operators if op.name in self.selected]
@@ -383,4 +438,8 @@ class PresetEditor:
             self.win.grab_release()
         except tk.TclError:
             pass
-        self.win.destroy()
+        try:
+            self.win.destroy()
+        finally:
+            if self.on_closed is not None:
+                self.on_closed()

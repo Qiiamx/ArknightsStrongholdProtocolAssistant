@@ -28,6 +28,26 @@ def find_exe() -> Path:
     raise CaptureError("wincap.exe not found; build capture/ or set WINCAP_EXE")
 
 
+def _hidden_window_kwargs() -> dict[str, Any]:
+    """Keep wincap.exe from flashing a console window in the packaged app."""
+    if os.name != "nt":
+        return {}
+    kwargs: dict[str, Any] = {}
+    flags = 0
+    if hasattr(subprocess, "CREATE_NO_WINDOW"):
+        flags |= subprocess.CREATE_NO_WINDOW
+    if flags:
+        kwargs["creationflags"] = flags
+    try:
+        info = subprocess.STARTUPINFO()
+        info.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        info.wShowWindow = subprocess.SW_HIDE
+        kwargs["startupinfo"] = info
+    except Exception:
+        pass
+    return kwargs
+
+
 def _run(args: list[str]) -> dict[str, Any]:
     p = subprocess.run(
         [str(find_exe()), *args],
@@ -36,6 +56,7 @@ def _run(args: list[str]) -> dict[str, Any]:
         encoding="utf-8",
         errors="replace",
         timeout=30,
+        **_hidden_window_kwargs(),
     )
     text = (p.stdout or "").strip()
     try:

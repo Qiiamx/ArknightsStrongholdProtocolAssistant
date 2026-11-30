@@ -39,7 +39,9 @@ def all_stackers(game: GameData) -> list[Operator]:
 
 
 def default_names(game: GameData) -> list[str]:
-    return [op.name for op in all_stackers(game)]
+    """默认名单：持续叠加的叠层手；资料库换季后没有这类时退回全部干员。"""
+    stackers = [op.name for op in all_stackers(game)]
+    return stackers or [op.name for op in all_operators(game)]
 
 
 @dataclass

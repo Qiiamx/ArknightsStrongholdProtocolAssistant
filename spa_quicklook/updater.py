@@ -34,6 +34,10 @@ class UpdateInfo:
     sha_url: str | None = None
 
 
+# Fallback for source runs, where build_release.ps1 has not written update.json.
+DEFAULT_REPO = "Qiiamx/ArknightsStrongholdProtocolAssistant"
+
+
 def _config() -> dict[str, Any]:
     path = APP_DIR / "update.json"
     data: dict[str, Any] = {}
@@ -55,19 +59,40 @@ def _repo() -> str:
     return str(_config().get("repo") or "").strip()
 
 
+def repo_slug() -> str:
+    """Configured repository, or the fallback for source runs."""
+    return _repo() or DEFAULT_REPO
+
+
 def _asset_name() -> str:
     return str(_config().get("asset") or "ASPA-win-x64.zip")
 
 
-def _opener() -> urllib.request.OpenerDirector:
-    proxy = str(_config().get("proxy") or "").strip()
+def _opener(proxy: str | None = None) -> urllib.request.OpenerDirector:
+    if proxy is None:
+        proxy = str(_config().get("proxy") or "")
+    proxy = proxy.strip()
     if proxy:
         handler = urllib.request.ProxyHandler({"http": proxy, "https": proxy})
         return urllib.request.build_opener(handler)
     return urllib.request.build_opener()
 
 
-def _version_tuple(text: str) -> tuple[int, ...]:
+def fetch_bytes(url: str, timeout: float = 30, proxy: str | None = None) -> bytes:
+    """GET a URL through the configured (or given) proxy; used by the library."""
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": f"ASPA/{__version__}",
+            "Accept": "*/*",
+            "Cache-Control": "no-cache",
+        },
+    )
+    with _opener(proxy).open(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def version_tuple(text: str) -> tuple[int, ...]:
     out: list[int] = []
     for part in text.strip().lstrip("vV").replace("-", ".").split("."):
         digits = "".join(ch for ch in part if ch.isdigit())
@@ -77,7 +102,7 @@ def _version_tuple(text: str) -> tuple[int, ...]:
 
 
 def is_newer(remote: str, local: str = __version__) -> bool:
-    return _version_tuple(remote) > _version_tuple(local)
+    return version_tuple(remote) > version_tuple(local)
 
 
 def check_latest() -> UpdateInfo | None:

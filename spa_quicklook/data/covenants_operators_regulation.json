@@ -3,6 +3,7 @@
         "title": "Arknights Stronghold Protocol · Regulation (卫戍协议·规程) covenant/operator dataset",
         "season": "卫戍协议·规程 序列Ⅰ",
         "gameVersion": "CN client update 2026-11-08",
+        "dataVersion": "2026-11-30",
         "generatedFrom": [
             "https://github.com/cccgshovel/Arknights_weishu_bantool (CSV + XLSX, MIT-unknown, no license declared)",
             "https://prts.wiki/w/卫戍协议·规程/PRTS盟约记录 (game data, CC-BY-NC-SA-ish wiki)"
