@@ -39,8 +39,18 @@ class Operator:
 
 
 class GameData:
-    def __init__(self, path: Path, counter_path: Path | None = None):
-        raw = json.loads(path.read_text(encoding="utf-8"))
+    def __init__(
+        self,
+        path: Path | None = None,
+        counter_path: Path | None = None,
+        payload: dict[str, Any] | None = None,
+    ):
+        if payload is not None:
+            raw = payload
+        elif path is not None:
+            raw = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+        else:
+            raise ValueError("GameData needs a path or a payload")
         self.covenants: dict[str, Covenant] = {}
         for c in raw["covenants"]:
             self.covenants[c["name"]] = Covenant(

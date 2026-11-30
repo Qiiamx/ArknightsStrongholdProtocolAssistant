@@ -62,6 +62,21 @@ ALIASES = {
 }
 
 
+def set_covenants(majors: list[str], minors: list[str]) -> None:
+    """Use the season library's covenant names for OCR label matching.
+
+    The bundled lists above are the current season; a downloaded library may
+    add/rename covenants before a new app release, so the panel feeds them in
+    once the library is loaded.  Matching later in the pipeline reads these
+    module globals at call time.
+    """
+    global MAJORS, MINORS
+    if majors:
+        MAJORS = list(dict.fromkeys(majors))
+    if minors:
+        MINORS = list(dict.fromkeys(minors))
+
+
 @dataclass(frozen=True)
 class Grid:
     first: float

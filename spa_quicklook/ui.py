@@ -10,13 +10,14 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from . import library
 from .capture import capture_client_area
 from .cli import _to_recognition_dict
 from .dialogs import dark_scrollbar
 from .game import GameData, Recognition
 from .ocr import OcrEngine
-from .paths import counter_data_path, game_data_path, screenshots_dir
-from .recognize import read_image, recognize
+from .paths import counter_data_path, screenshots_dir
+from .recognize import read_image, recognize, set_covenants
 from .stackers import (
     StackerPreset,
     effective_operator,
@@ -54,9 +55,12 @@ class SidePanel:
         self.hwnd = 0
         self.follow = True
         self.closed = False
+        self.minimized = False
         self.busy = False
         self.ocr: OcrEngine | None = None
         self.game = None
+        self.library_info: library.LibraryInfo | None = None
+        self.editor = None
         self.last_rec: dict[str, Any] | None = None
         self.last_rec_dict: dict[str, Any] | None = None
         self.cov_available: dict[str, bool] = {}
@@ -82,6 +86,7 @@ class SidePanel:
         self._tick()
         self.root.after(150, self._initial_scan_hint)
         self.root.after(3000, self._auto_check_update)
+        self.root.after(2500, self._auto_check_library)
 
     # ------------------------------------------------------------------ UI
     def _build(self) -> None:
@@ -116,6 +121,22 @@ class SidePanel:
             cursor="hand2",
         )
         self.close_btn.pack(side="right", padx=(0, 8), pady=(6, 0))
+
+        self.min_btn = tk.Button(
+            self.header,
+            text="—",
+            command=self._minimize,
+            bg=BG,
+            fg=MUTED,
+            activebackground=BG,
+            activeforeground=TEXT,
+            relief="flat",
+            bd=0,
+            font=("Microsoft YaHei UI", 11, "bold"),
+            cursor="hand2",
+        )
+        self.min_btn.pack(side="right", padx=(0, 4), pady=(6, 0))
+        self.root.bind("<Map>", self._on_restore, add="+")
 
         self.follow_btn = tk.Button(
             self.header,
@@ -371,6 +392,54 @@ class SidePanel:
                 self._place_at(rect)
             else:
                 self._default_geometry()
+
+    # ------------------------------------------------------------ minimize
+    def _minimize(self) -> None:
+        """最小化到任务栏：临时去掉无边框样式，恢复时再装回去。"""
+        if self.closed or self.minimized:
+            return
+        self.minimized = True
+        try:
+            # Hide first so the decorated frame never shows before iconifying.
+            self.root.attributes("-alpha", 0.0)
+            self.root.overrideredirect(False)
+            self.root.title(f"ASPA 卫戍速查 v{__version__}")
+            self.root.attributes("-topmost", False)
+            self.root.update_idletasks()
+            self.root.iconify()
+        except tk.TclError:
+            self.minimized = False
+            self._restore_window_style()
+
+    def _restore_window_style(self) -> None:
+        try:
+            self.root.attributes("-alpha", 0.98)
+            self.root.overrideredirect(True)
+            self.root.attributes("-topmost", True)
+        except tk.TclError:
+            pass
+
+    def _on_restore(self, _event=None) -> None:
+        if not self.minimized or self.closed:
+            return
+        if self.root.state() != "normal":
+            return
+        self.minimized = False
+        self._restore_window_style()
+        if self.follow:
+            self._find_game()
+            rect = window_rect(self.hwnd)
+            if rect and not is_minimized(self.hwnd) and rect[0] > -10000:
+                self._place_at(rect)
+
+    def _restore(self) -> None:
+        if not self.minimized:
+            return
+        try:
+            self.root.deiconify()
+        except tk.TclError:
+            pass
+        self._on_restore()
 
     # -------------------------------------------------------------- content
     def _on_wheel(self, event) -> str:
@@ -640,7 +709,13 @@ class SidePanel:
 
     def _load_game_data(self) -> None:
         try:
-            self.game = GameData(game_data_path(), counter_data_path())
+            payload, info = library.active()
+            self.game = GameData(payload=payload, counter_path=counter_data_path())
+            self.library_info = info
+            set_covenants(
+                [c.name for c in self.game.majors],
+                [c.name for c in self.game.minors],
+            )
             self._build_cov()
             if self.last_rec is None:
                 self._render_initial()
@@ -651,6 +726,82 @@ class SidePanel:
     def _reload_preset(self) -> None:
         self.status.configure(text="叠层手名单已重载", fg=MUTED)
         self._render_ops()
+
+    # ------------------------------------------------------------- library
+    def _auto_check_library(self) -> None:
+        if not getattr(sys, "frozen", False):
+            return
+        threading.Thread(target=self._library_worker, args=(None, False), daemon=True).start()
+
+    def check_library(self, proxy: str | None = None) -> None:
+        """手动检查资料库（设置页按钮），proxy 用输入框里的值。"""
+        if self.busy:
+            return
+        self.status.configure(text="检查资料库中…", fg=WARN)
+        threading.Thread(target=self._library_worker, args=(proxy, True), daemon=True).start()
+
+    def _library_worker(self, proxy: str | None, manual: bool) -> None:
+        try:
+            data = library.check_remote(proxy=proxy)
+        except Exception as exc:
+            message = str(exc)
+            self.root.after(0, lambda: self._library_failed(message, manual))
+            return
+        self.root.after(0, lambda: self._library_checked(data, manual))
+
+    def _library_failed(self, message: str, manual: bool) -> None:
+        if manual:
+            self.status.configure(text=f"资料库检查失败：{message[:80]}", fg=BAD)
+
+    def _library_checked(self, data: dict[str, Any] | None, manual: bool) -> None:
+        current = self.library_info
+        if data is None:
+            self._library_failed("下载内容不是有效的资料库", manual)
+            return
+        version = library.version_of(data)
+        if current is None or not library.has_update(data, current.version):
+            if manual:
+                self.status.configure(text=f"资料库已是最新（{current.version if current else '?'}）", fg=MUTED)
+            return
+        from tkinter import messagebox
+
+        parent: tk.Misc = self.root
+        if self.editor is not None:
+            try:
+                if self.editor.win.winfo_exists():
+                    parent = self.editor.win
+            except Exception:
+                self.editor = None
+
+        if not messagebox.askyesno(
+            "资料库有更新",
+            f"干员盟约 / 特质资料库可以更新：\n\n{current.version} → {version}\n"
+            f"{len(data.get('operators') or [])} 名干员、{len(data.get('covenants') or [])} 个盟约\n\n"
+            "更新后「重置」和默认名单都按新资料库来。现在下载吗？",
+            parent=parent,
+        ):
+            if manual:
+                self.status.configure(text="资料库保持当前版本", fg=MUTED)
+            return
+        try:
+            info = library.install(data)
+        except Exception as exc:
+            messagebox.showerror("资料库更新失败", str(exc), parent=self.root)
+            return
+        self._after_library_installed(info)
+
+    def _after_library_installed(self, info: library.LibraryInfo | None = None) -> None:
+        if info is not None:
+            self.library_info = info
+        self._load_game_data()
+        if self.library_info is not None:
+            self.status.configure(text=f"资料库已更新：{self.library_info.version}", fg=OK)
+        self._render_ops()
+        if self.editor is not None:
+            try:
+                self.editor.reload_data(self.game, self.library_info)
+            except Exception:
+                self.editor = None
 
     def _auto_check_update(self) -> None:
         if not getattr(sys, "frozen", False):
@@ -825,7 +976,15 @@ class SidePanel:
         try:
             from .editor import PresetEditor
 
-            PresetEditor(self.root, self.game, self.preset_path, on_saved=self._on_preset_saved)
+            self.editor = PresetEditor(
+                self.root,
+                self.game,
+                self.preset_path,
+                on_saved=self._on_preset_saved,
+                on_check_library=self.check_library,
+                on_closed=self._on_editor_closed,
+                library_info=self.library_info,
+            )
         except Exception as exc:
             self.status.configure(text=f"编辑器打开失败：{exc}", fg=BAD)
 
@@ -838,6 +997,9 @@ class SidePanel:
             self._show_result(self.last_rec, self.last_rec_dict)
         else:
             self._render_ops()
+
+    def _on_editor_closed(self) -> None:
+        self.editor = None
 
     def close(self) -> None:
         self.closed = True
