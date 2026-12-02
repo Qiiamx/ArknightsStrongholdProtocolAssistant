@@ -51,7 +51,7 @@ git merge main
 注意：结构不能变（`covenants` / `operators` 两个数组，字段名同现有文件），否则会校验失败、按内置数据跑。
 软件更新时包里自带当时的 json，所以「软件更新」和「资料库更新」两条路都能拿到最新数据。
 
-## 分层更新（v0.4 起）
+## 分层更新（v0.2.6 起）
 
 安装包拆成三层，发版只发变化的那层：
 
@@ -100,7 +100,7 @@ ortools-win-x64.zip     可选依赖，用户第一次点「成型」时下载
 python -m venv .build-venv
 .\.build-venv\Scripts\python.exe -m pip install -r packaging\requirements-build.txt
 powershell -ExecutionPolicy Bypass -File packaging\build_release.ps1 `
-  -Version 0.2.5 -Repo Qiiamx/ArknightsStrongholdProtocolAssistant `
+  -Version 0.2.6 -Repo Qiiamx/ArknightsStrongholdProtocolAssistant `
   -PythonExe .\.build-venv\Scripts\python.exe
 ```
 
