@@ -150,6 +150,10 @@ def install_extras(asset: str = EXTRAS_ASSET, on_status=None, proxy: str | None 
         shutil.rmtree(work, ignore_errors=True)
     import importlib
 
+    # bootstrap 只在启动时把 extras/ 加进 sys.path；本次确实刚装好，要自己补上，
+    # 否则「装完就能求解、不用重启」是假的（首次安装会 import 失败）。
+    if str(EXTRAS_DIR) not in sys.path:
+        sys.path.append(str(EXTRAS_DIR))
     importlib.invalidate_caches()
     if on_status:
         on_status("求解器已安装")

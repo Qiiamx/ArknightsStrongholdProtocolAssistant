@@ -55,6 +55,24 @@ def _read_json(path: Path) -> dict:
         return {}
 
 
+def _user_settings() -> dict:
+    """设置窗口里填的代理；启动器不能 import spa_quicklook，只能自己读同一份文件。"""
+    base = os.environ.get("APPDATA")
+    if not base:
+        return {}
+    return _read_json(Path(base) / "SPAQuickLook" / "settings.json")
+
+
+def _update_config(root: Path) -> dict:
+    """update.json 优先，其次用用户在设置里填的代理。"""
+    config = _read_json(root / UPDATE_CONFIG)
+    if not str(config.get("proxy") or "").strip():
+        proxy = str(_user_settings().get("proxy") or "").strip()
+        if proxy:
+            config["proxy"] = proxy
+    return config
+
+
 def apply_pending(root: Path) -> None:
     """上次下好的 app.new.zip → 换成 app.zip（先备份当前版本）。"""
     new_zip = root / NEW_ZIP
@@ -130,7 +148,7 @@ def version_tuple(text: str) -> tuple[int, ...]:
 
 def check_and_stage(root: Path) -> None:
     """检查最新 release 的 manifest；只做「核心程序」层的增量替换。"""
-    config = _read_json(root / UPDATE_CONFIG)
+    config = _update_config(root)
     repo = str(config.get("repo") or "").strip()
     if not repo:
         return
@@ -214,6 +232,13 @@ def _background_update(root: Path) -> None:
 
 
 def _fatal(message: str) -> int:
+    # 打包版没有控制台，出问题时把原因留在用户目录，方便发截图/日志来排查。
+    try:
+        base = Path(os.environ.get("APPDATA", str(Path.home()))) / "SPAQuickLook"
+        base.mkdir(parents=True, exist_ok=True)
+        (base / "startup-error.log").write_text(message, encoding="utf-8")
+    except Exception:
+        pass
     try:
         import ctypes
 

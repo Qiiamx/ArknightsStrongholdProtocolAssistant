@@ -17,8 +17,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 STAMP = (1980, 1, 1, 0, 0, 0)
 
-#: ortools 跑 CP-SAT 需要的包（pandas 是它的可选依赖，不带）
-PACKAGES = ("ortools", "absl", "google", "immutabledict", "immutabledict.py", "dateutil", "dateutil.py")
+#: ortools 跑 CP-SAT 需要的包。ortools 9.15 的 cp_model 在模块级 `import pandas`，
+#: 所以 pandas 是**必需**依赖；numpy 由运行时 _internal 提供，不重复打包。
+PACKAGES = (
+    "ortools",
+    "absl",
+    "google",
+    "immutabledict",
+    "immutabledict.py",
+    "dateutil",
+    "dateutil.py",
+    "pandas",
+    "tzdata",
+)
 
 
 def _site_packages() -> list[Path]:
