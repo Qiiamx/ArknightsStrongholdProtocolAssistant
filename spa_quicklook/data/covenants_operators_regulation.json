@@ -2,18 +2,20 @@
     "_meta": {
         "title": "Arknights Stronghold Protocol · Regulation (卫戍协议·规程) covenant/operator dataset",
         "season": "卫戍协议·规程 序列Ⅰ",
-        "gameVersion": "CN client update 2026-11-08",
-        "dataVersion": "2026-11-30",
+        "gameVersion": "CN client update 2026-11-08 · 卫戍协议·规程 调整 1.0.1 (2026-12-02)",
+        "dataVersion": "2026-12-02",
         "generatedFrom": [
             "https://github.com/cccgshovel/Arknights_weishu_bantool (CSV + XLSX, MIT-unknown, no license declared)",
-            "https://prts.wiki/w/卫戍协议·规程/PRTS盟约记录 (game data, CC-BY-NC-SA-ish wiki)"
+            "https://prts.wiki/w/卫戍协议·规程/PRTS盟约记录 (game data, CC-BY-NC-SA-ish wiki)",
+            "update/1.0.1.html (官方 2026-12-02 调整 1.0.1 说明：本轮干员/盟约/特质改动的来源)"
         ],
         "confidence": "high for names/counts; medium for activateCount of minors",
         "caveats": [
-            "143 operators only: this is the 物资调配处 (draft shop) pool, not all Arknights operators.",
+            "144 operators only: this is the 物资调配处 (draft shop) pool, not all Arknights operators.",
             "绝技 (sunt) has no operator list in PRTS and is excluded from the bantool tables.",
             "层数/effect formulas are NOT in this file; see stronghold_research.md and PRTS for effects."
-        ]
+        ],
+        "lastDelta": "调整 1.0.1 (2026-12-02)：新增 3 名 / 轮替 2 名干员，盟约归属 20 项，特质 13 变更 + 2 增加 + 21 调整"
     },
     "covenants": [
         {
@@ -176,7 +178,7 @@
                 "小盟约"
             ],
             "activateCount": 2,
-            "operatorCount": 12,
+            "operatorCount": 13,
             "bannable": true,
             "source": "prts 卫戍协议·规程/PRTS盟约记录 §附加盟约"
         },
@@ -190,7 +192,7 @@
                 "小盟约"
             ],
             "activateCount": 2,
-            "operatorCount": 12,
+            "operatorCount": 14,
             "bannable": true,
             "source": "prts 卫戍协议·规程/PRTS盟约记录 §附加盟约"
         },
@@ -204,7 +206,7 @@
                 "小盟约"
             ],
             "activateCount": 2,
-            "operatorCount": 12,
+            "operatorCount": 15,
             "bannable": true,
             "source": "prts 卫戍协议·规程/PRTS盟约记录 §附加盟约"
         },
@@ -260,7 +262,7 @@
                 "小盟约"
             ],
             "activateCount": 2,
-            "operatorCount": 10,
+            "operatorCount": 11,
             "bannable": true,
             "source": "prts 卫戍协议·规程/PRTS盟约记录 §附加盟约"
         },
@@ -302,7 +304,7 @@
                 "小盟约"
             ],
             "activateCount": 2,
-            "operatorCount": 11,
+            "operatorCount": 10,
             "bannable": true,
             "source": "prts 卫戍协议·规程/PRTS盟约记录 §附加盟约"
         },
@@ -330,7 +332,7 @@
                 "小盟约"
             ],
             "activateCount": 2,
-            "operatorCount": 8,
+            "operatorCount": 9,
             "bannable": true,
             "source": "prts 卫戍协议·规程/PRTS盟约记录 §附加盟约"
         },
@@ -344,7 +346,7 @@
                 "小盟约"
             ],
             "activateCount": 1,
-            "operatorCount": 3,
+            "operatorCount": 5,
             "bannable": true,
             "source": "prts 卫戍协议·规程/PRTS盟约记录 §附加盟约"
         },
@@ -372,7 +374,7 @@
                 "小盟约"
             ],
             "activateCount": 2,
-            "operatorCount": 12,
+            "operatorCount": 13,
             "bannable": true,
             "source": "prts 卫戍协议·规程/PRTS盟约记录 §附加盟约"
         },
@@ -386,7 +388,7 @@
                 "小盟约"
             ],
             "activateCount": 2,
-            "operatorCount": 14,
+            "operatorCount": 15,
             "bannable": true,
             "source": "prts 卫戍协议·规程/PRTS盟约记录 §附加盟约"
         },
@@ -412,16 +414,18 @@
             "tier": 1,
             "tierRoman": "Ⅰ",
             "covenants": [
-                "奥术"
+                "奥术",
+                "灵巧"
             ],
             "majorCovenants": [],
             "minorCovenants": [
-                "奥术"
+                "奥术",
+                "灵巧"
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「休整期结束时」使已激活的【奥术】层数+1",
-            "traitElite": "「休整期结束时」使已激活的【奥术】层数+2",
+            "traitBase": "「休整期结束时」使已激活的【奥术】【灵巧】层数+1",
+            "traitElite": "「休整期结束时」使已激活的【奥术】【灵巧】层数+2",
             "prototype": null
         },
         {
@@ -440,8 +444,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【莱塔尼亚】层数+1（每回合至多叠加1层）",
-            "traitElite": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【莱塔尼亚】层数+2（每回合至多叠加2层）",
+            "traitBase": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【莱塔尼亚】层数+2（每回合至多叠加4层）",
+            "traitElite": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【莱塔尼亚】层数+4（每回合至多叠加8层）",
             "prototype": null
         },
         {
@@ -466,12 +470,15 @@
             "tier": 1,
             "tierRoman": "Ⅰ",
             "covenants": [
-                "阿戈尔"
+                "阿戈尔",
+                "不屈"
             ],
             "majorCovenants": [
                 "阿戈尔"
             ],
-            "minorCovenants": [],
+            "minorCovenants": [
+                "不屈"
+            ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
             "traitBase": "「战斗中」部署时使已激活的【阿戈尔】层数+1（每回合至多叠加1层）",
@@ -491,8 +498,8 @@
             "minorCovenants": [],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「休整期结束时」使已激活的【维多利亚】层数+1",
-            "traitElite": "「休整期结束时」使已激活的【维多利亚】层数+2",
+            "traitBase": "「休整期结束时」使已激活的【维多利亚】层数+3",
+            "traitElite": "「休整期结束时」使已激活的【维多利亚】层数+6",
             "prototype": null
         },
         {
@@ -520,16 +527,19 @@
             "tier": 1,
             "tierRoman": "Ⅰ",
             "covenants": [
-                "叙拉古"
+                "叙拉古",
+                "独行"
             ],
             "majorCovenants": [
                 "叙拉古"
             ],
-            "minorCovenants": [],
+            "minorCovenants": [
+                "独行"
+            ],
             "unknownCovenants": [],
             "traitType": "单次叠加",
-            "traitBase": "「获得时」【叙拉古】层数+2",
-            "traitElite": "「获得时」【叙拉古】层数+4",
+            "traitBase": "「获得时」【叙拉古】层数+3",
+            "traitElite": "「获得时」【叙拉古】层数+6",
             "prototype": null
         },
         {
@@ -537,16 +547,19 @@
             "tier": 1,
             "tierRoman": "Ⅰ",
             "covenants": [
-                "炎"
+                "炎",
+                "坚守"
             ],
             "majorCovenants": [
                 "炎"
             ],
-            "minorCovenants": [],
+            "minorCovenants": [
+                "坚守"
+            ],
             "unknownCovenants": [],
             "traitType": "单次叠加",
-            "traitBase": "「获得时」【炎】层数+2",
-            "traitElite": "「获得时」【炎】层数+4",
+            "traitBase": "「获得时」【炎】【坚守】层数+2",
+            "traitElite": "「获得时」【炎】【坚守】层数+4",
             "prototype": null
         },
         {
@@ -581,8 +594,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "作战能力",
-            "traitBase": "「战斗中」造成的伤害变为弱点伤害（根据敌人的防御力与法术抗性变换伤害类型）",
-            "traitElite": "",
+            "traitBase": "「战斗中」造成的伤害变为弱点伤害（根据敌人的防御力与法术抗性变换伤害类型）；「战斗中」攻击力和生命上限+25%",
+            "traitElite": "「战斗中」造成的伤害变为弱点伤害（根据敌人的防御力与法术抗性变换伤害类型）；「战斗中」攻击力和生命上限+50%",
             "prototype": null
         },
         {
@@ -598,8 +611,8 @@
             "minorCovenants": [],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「休整期结束时」使已激活的【伊比利亚】层数+2",
-            "traitElite": "「休整期结束时」使已激活的【伊比利亚】层数+4",
+            "traitBase": "「休整期结束时」使已激活的【伊比利亚】层数+3",
+            "traitElite": "「休整期结束时」使已激活的【伊比利亚】层数+6",
             "prototype": null
         },
         {
@@ -652,8 +665,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「战斗中」每次开启技能时使已激活的【萨尔贡】层数+1（每回合至多叠加2层）",
-            "traitElite": "「战斗中」每次开启技能时使已激活的【萨尔贡】层数+2（每回合至多叠加4层）",
+            "traitBase": "「战斗中」每次开启技能时使已激活的【萨尔贡】层数+3（每回合至多叠加3层）",
+            "traitElite": "「战斗中」每次开启技能时使已激活的【萨尔贡】层数+6（每回合至多叠加6层）",
             "prototype": null
         },
         {
@@ -668,9 +681,9 @@
                 "聚合"
             ],
             "unknownCovenants": [],
-            "traitType": "单次叠加",
-            "traitBase": "「获得时」【聚合】层数+2",
-            "traitElite": "「获得时」【聚合】层数+4",
+            "traitType": "整备能力",
+            "traitBase": "「售出时」下回合额外获得1资金",
+            "traitElite": "「售出时」下回合额外获得2资金",
             "prototype": null
         },
         {
@@ -688,9 +701,9 @@
                 "坚守"
             ],
             "unknownCovenants": [],
-            "traitType": "作战能力",
-            "traitBase": "「战斗中」对每名敌人首次造成伤害时使目标陷入2秒寒冷",
-            "traitElite": "「战斗中」对每名敌人首次造成伤害时使目标陷入4秒寒冷",
+            "traitType": "单次叠加",
+            "traitBase": "「获得时」【谢拉格】层数+1（每次触发后升级，至多叠加8层）",
+            "traitElite": "",
             "prototype": null
         },
         {
@@ -718,16 +731,18 @@
             "tier": 1,
             "tierRoman": "Ⅰ",
             "covenants": [
-                "迅捷"
+                "迅捷",
+                "灵巧"
             ],
             "majorCovenants": [],
             "minorCovenants": [
-                "迅捷"
+                "迅捷",
+                "灵巧"
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「战斗中」每次开启技能时使已激活的【迅捷】层数+1（每回合至多叠加2层）",
-            "traitElite": "「战斗中」每次开启技能时使已激活的【迅捷】层数+2（每回合至多叠加4层）",
+            "traitBase": "「战斗中」每次开启技能时使已激活的【迅捷】【灵巧】层数+1（每回合至多叠加2层）",
+            "traitElite": "「战斗中」每次开启技能时使已激活的【迅捷】【灵巧】层数+2（每回合至多叠加4层）",
             "prototype": null
         },
         {
@@ -745,6 +760,23 @@
             "traitType": "单次叠加",
             "traitBase": "「获得时」【灵巧】层数+2",
             "traitElite": "「获得时」【灵巧】层数+4",
+            "prototype": null
+        },
+        {
+            "name": "镜匠",
+            "tier": 1,
+            "tierRoman": "Ⅰ",
+            "covenants": [
+                "协防干员"
+            ],
+            "majorCovenants": [],
+            "minorCovenants": [
+                "协防干员"
+            ],
+            "unknownCovenants": [],
+            "traitType": "持续叠加",
+            "traitBase": "「休整期结束时」使已激活的附加盟约层数+1",
+            "traitElite": "「休整期结束时」使已激活的附加盟约层数+1（精锐时此干员在整备区也生效）",
             "prototype": null
         },
         {
@@ -801,8 +833,8 @@
             "minorCovenants": [],
             "unknownCovenants": [],
             "traitType": "作战能力",
-            "traitBase": "「战斗中」【维多利亚】【谢拉格】每叠加5层，本干员攻击力+1%",
-            "traitElite": "「战斗中」【维多利亚】【谢拉格】每叠加5层，本干员攻击力+2%",
+            "traitBase": "「战斗中」【维多利亚】【谢拉格】每叠加5层，本干员攻击力+1%；「获得时」自身所属盟约层数+4（无需激活盟约）",
+            "traitElite": "「战斗中」【维多利亚】【谢拉格】每叠加5层，本干员攻击力+2%；「获得时」自身所属盟约层数+8（无需激活盟约）",
             "prototype": null
         },
         {
@@ -823,8 +855,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「刷新时」若为本回合首次主动刷新，使已激活的【莱塔尼亚】【叙拉古】层数+2（此干员在整备区也生效）",
-            "traitElite": "「刷新时」若为本回合首次主动刷新，使已激活的【叙拉古】【莱塔尼亚】层数+4（此干员在整备区也生效）",
+            "traitBase": "「刷新时」若为本回合首次主动刷新，使已激活的【莱塔尼亚】【叙拉古】层数+3（此干员在整备区也生效）",
+            "traitElite": "「刷新时」若为本回合首次主动刷新，使已激活的【莱塔尼亚】【叙拉古】层数+6（此干员在整备区也生效）",
             "prototype": null
         },
         {
@@ -840,8 +872,8 @@
             "minorCovenants": [],
             "unknownCovenants": [],
             "traitType": "整备能力",
-            "traitBase": "「获得时」获得一次免费刷新",
-            "traitElite": "「获得时」获得两次免费刷新",
+            "traitBase": "「获得时」获得一次免费刷新（触发2次后升级，至多获得3次免费刷新）",
+            "traitElite": "",
             "prototype": null
         },
         {
@@ -876,9 +908,9 @@
                 "不屈"
             ],
             "unknownCovenants": [],
-            "traitType": "单次叠加",
-            "traitBase": "「获得时」【不屈】层数+4",
-            "traitElite": "「获得时」【不屈】层数+8",
+            "traitType": "整备能力",
+            "traitBase": "「休整期结束时」自身售出价格+1（自身售出价格至多为3）",
+            "traitElite": "「休整期结束时」自身售出价格+2（自身售出价格至多为6）",
             "prototype": null
         },
         {
@@ -896,8 +928,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "整备能力",
-            "traitBase": "「获得时」获得一件精准狙击镜",
-            "traitElite": "「获得时」获得两件精准狙击镜",
+            "traitBase": "「获得时」在“灵巧涡轮手套”“随身身份牌”“精准狙击镜”中随机获得一件",
+            "traitElite": "「获得时」在“灵巧涡轮手套”“随身身份牌”“精准狙击镜”中随机获得两件",
             "prototype": null
         },
         {
@@ -905,16 +937,19 @@
             "tier": 2,
             "tierRoman": "Ⅱ",
             "covenants": [
-                "莱塔尼亚"
+                "莱塔尼亚",
+                "精准"
             ],
             "majorCovenants": [
                 "莱塔尼亚"
             ],
-            "minorCovenants": [],
+            "minorCovenants": [
+                "精准"
+            ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「休整期结束时」使已激活的【莱塔尼亚】层数+4",
-            "traitElite": "「休整期结束时」使已激活的【莱塔尼亚】层数+8",
+            "traitBase": "「休整期结束时」使已激活的【莱塔尼亚】【精准】层数+4",
+            "traitElite": "「休整期结束时」使已激活的【莱塔尼亚】【精准】层数+8",
             "prototype": null
         },
         {
@@ -939,11 +974,13 @@
             "tier": 2,
             "tierRoman": "Ⅱ",
             "covenants": [
-                "助力"
+                "助力",
+                "奇迹"
             ],
             "majorCovenants": [],
             "minorCovenants": [
-                "助力"
+                "助力",
+                "奇迹"
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
@@ -967,8 +1004,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「战斗中」每次开启技能时使已激活的【萨尔贡】【坚守】层数+2（每回合至多叠加4层）",
-            "traitElite": "「战斗中」每次开启技能时使已激活的【萨尔贡】【坚守】层数+4（每回合至多叠加8层）",
+            "traitBase": "「战斗中」每次开启技能时使已激活的【萨尔贡】【坚守】层数+5（每回合至多叠加5层）",
+            "traitElite": "「战斗中」每次开启技能时使已激活的【萨尔贡】【坚守】层数+10（每回合至多叠加10层）",
             "prototype": null
         },
         {
@@ -1032,33 +1069,19 @@
             "tier": 2,
             "tierRoman": "Ⅱ",
             "covenants": [
-                "乌萨斯"
+                "乌萨斯",
+                "奥术"
             ],
             "majorCovenants": [
                 "乌萨斯"
             ],
-            "minorCovenants": [],
+            "minorCovenants": [
+                "奥术"
+            ],
             "unknownCovenants": [],
             "traitType": "整备能力",
             "traitBase": "购买价格为1",
             "traitElite": "",
-            "prototype": null
-        },
-        {
-            "name": "矩",
-            "tier": 2,
-            "tierRoman": "Ⅱ",
-            "covenants": [
-                "炎"
-            ],
-            "majorCovenants": [
-                "炎"
-            ],
-            "minorCovenants": [],
-            "unknownCovenants": [],
-            "traitType": "单次叠加",
-            "traitBase": "「获得时」获得等同于当前调度中心等级的【炎】层数",
-            "traitElite": "「获得时」获得等同于当前调度中心等级两倍的【炎】层数",
             "prototype": null
         },
         {
@@ -1147,9 +1170,9 @@
                 "突袭"
             ],
             "unknownCovenants": [],
-            "traitType": "持续叠加",
-            "traitBase": "「休整期结束时」使已激活的【突袭】层数+3",
-            "traitElite": "「休整期结束时」使已激活的【突袭】层数+6",
+            "traitType": "整备能力",
+            "traitBase": "售出价格为2",
+            "traitElite": "售出价格为4",
             "prototype": null
         },
         {
@@ -1190,6 +1213,26 @@
             "prototype": null
         },
         {
+            "name": "截云",
+            "tier": 2,
+            "tierRoman": "Ⅱ",
+            "covenants": [
+                "炎",
+                "精准"
+            ],
+            "majorCovenants": [
+                "炎"
+            ],
+            "minorCovenants": [
+                "精准"
+            ],
+            "unknownCovenants": [],
+            "traitType": "单次叠加",
+            "traitBase": "「获得时」获得等同于当前调度中心等级1倍的【炎】层数",
+            "traitElite": "「获得时」获得等同于当前调度中心等级2倍的【炎】层数",
+            "prototype": null
+        },
+        {
             "name": "乌啾",
             "tier": 3,
             "tierRoman": "Ⅲ",
@@ -1207,23 +1250,6 @@
             "traitType": "持续叠加",
             "traitBase": "「进入休整期时」场上每有一名【乌萨斯】干员，转化1层【乌萨斯】临时层数为固定层数",
             "traitElite": "「进入休整期时」场上每有一名【乌萨斯】干员，转化2层【乌萨斯】临时层数为固定层数",
-            "prototype": null
-        },
-        {
-            "name": "乌有",
-            "tier": 3,
-            "tierRoman": "Ⅲ",
-            "covenants": [
-                "炎"
-            ],
-            "majorCovenants": [
-                "炎"
-            ],
-            "minorCovenants": [],
-            "unknownCovenants": [],
-            "traitType": "整备能力",
-            "traitBase": "「获得时」获得一枚“盟约之币”",
-            "traitElite": "「获得时」获得两枚“盟约之币”",
             "prototype": null
         },
         {
@@ -1291,13 +1317,15 @@
             "tierRoman": "Ⅲ",
             "covenants": [
                 "谢拉格",
-                "协防干员"
+                "协防干员",
+                "迅捷"
             ],
             "majorCovenants": [
                 "谢拉格"
             ],
             "minorCovenants": [
-                "协防干员"
+                "协防干员",
+                "迅捷"
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
@@ -1399,9 +1427,9 @@
                 "迅捷"
             ],
             "unknownCovenants": [],
-            "traitType": "整备能力",
-            "traitBase": "「获得时」 获得1次免费刷新（触发2次后升级，至多获得3次免费刷新）",
-            "traitElite": "",
+            "traitType": "单次叠加",
+            "traitBase": "「获得时」自身所属盟约层数+6（无需激活盟约）",
+            "traitElite": "「获得时」自身所属盟约层数+12（无需激活盟约）",
             "prototype": "郁金香"
         },
         {
@@ -1456,9 +1484,9 @@
             ],
             "minorCovenants": [],
             "unknownCovenants": [],
-            "traitType": "单次叠加",
-            "traitBase": "「获得时」 【谢拉格】层数+1（每次触发后升级，至多叠加12层）",
-            "traitElite": "",
+            "traitType": "作战能力",
+            "traitBase": "「战斗中」对每名敌人首次造成伤害时使目标陷入4秒寒冷",
+            "traitElite": "「战斗中」对每名敌人首次造成伤害时使目标陷入8秒寒冷",
             "prototype": null
         },
         {
@@ -1489,13 +1517,13 @@
             "tierRoman": "Ⅲ",
             "covenants": [
                 "伊比利亚",
-                "不屈"
+                "灵巧"
             ],
             "majorCovenants": [
                 "伊比利亚"
             ],
             "minorCovenants": [
-                "不屈"
+                "灵巧"
             ],
             "unknownCovenants": [],
             "traitType": "整备能力",
@@ -1712,6 +1740,23 @@
             "prototype": null
         },
         {
+            "name": "诗怀雅",
+            "tier": 3,
+            "tierRoman": "Ⅲ",
+            "covenants": [
+                "炎"
+            ],
+            "majorCovenants": [
+                "炎"
+            ],
+            "minorCovenants": [],
+            "unknownCovenants": [],
+            "traitType": "整备能力",
+            "traitBase": "「获得时」获得1个“盟约之币”",
+            "traitElite": "「获得时」获得2个“盟约之币”",
+            "prototype": null
+        },
+        {
             "name": "W",
             "tier": 4,
             "tierRoman": "Ⅳ",
@@ -1723,9 +1768,9 @@
                 "迅捷"
             ],
             "unknownCovenants": [],
-            "traitType": "作战能力",
-            "traitBase": "「战斗中」【迅捷】每叠加3层，本干员攻击力+1%",
-            "traitElite": "「战斗中」【迅捷】每叠加3层，本干员攻击力+2%",
+            "traitType": "持续叠加",
+            "traitBase": "「休整期结束时」使已激活的【迅捷】层数+12",
+            "traitElite": "「休整期结束时」使已激活的【迅捷】层数+24",
             "prototype": "Stormeye"
         },
         {
@@ -1753,15 +1798,12 @@
             "tier": 4,
             "tierRoman": "Ⅳ",
             "covenants": [
-                "炎",
-                "坚守"
+                "炎"
             ],
             "majorCovenants": [
                 "炎"
             ],
-            "minorCovenants": [
-                "坚守"
-            ],
+            "minorCovenants": [],
             "unknownCovenants": [],
             "traitType": "持续叠加",
             "traitBase": "「战斗中」周围八格每有一名敌人触发元素损伤爆发使自身已激活的盟约层数+1（每回合至多叠加8层）",
@@ -1885,15 +1927,12 @@
             "tier": 4,
             "tierRoman": "Ⅳ",
             "covenants": [
-                "阿戈尔",
-                "不屈"
+                "阿戈尔"
             ],
             "majorCovenants": [
                 "阿戈尔"
             ],
-            "minorCovenants": [
-                "不屈"
-            ],
+            "minorCovenants": [],
             "unknownCovenants": [],
             "traitType": "作战能力",
             "traitBase": "「战斗中」自身被击倒或与替身发生替换时使周围八格的【阿戈尔】干员回复5点技力；使周围八格的【阿戈尔】干员回复5点技力",
@@ -1936,8 +1975,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「战斗中」部署时使已激活的【萨尔贡】【不屈】盟约层数+4（每回合至多叠加12层）",
-            "traitElite": "「战斗中」部署时使已激活的【萨尔贡】【不屈】盟约层数+8（每回合至多叠加24层）",
+            "traitBase": "「战斗中」部署时使已激活的【萨尔贡】【不屈】盟约层数+6（每回合至多叠加12层）",
+            "traitElite": "「战斗中」部署时使已激活的【萨尔贡】【不屈】盟约层数+12（每回合至多叠加24层）",
             "prototype": "Sharp"
         },
         {
@@ -2042,15 +2081,12 @@
             "tier": 4,
             "tierRoman": "Ⅳ",
             "covenants": [
-                "谢拉格",
-                "迅捷"
+                "谢拉格"
             ],
             "majorCovenants": [
                 "谢拉格"
             ],
-            "minorCovenants": [
-                "迅捷"
-            ],
+            "minorCovenants": [],
             "unknownCovenants": [],
             "traitType": "整备能力",
             "traitBase": "「获得时」获得一次特殊刷新，下次刷新至少出现一名谢拉格干员",
@@ -2099,15 +2135,12 @@
             "tier": 4,
             "tierRoman": "Ⅳ",
             "covenants": [
-                "乌萨斯",
-                "奥术"
+                "乌萨斯"
             ],
             "majorCovenants": [
                 "乌萨斯"
             ],
-            "minorCovenants": [
-                "奥术"
-            ],
+            "minorCovenants": [],
             "unknownCovenants": [],
             "traitType": "作战能力",
             "traitBase": "「战斗中」【乌萨斯】每叠加2层，本干员攻击速度+1",
@@ -2206,8 +2239,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「战斗中」每次开启技能时使自身已激活的盟约层数+4（每场战斗至多叠加12层）",
-            "traitElite": "「战斗中」每次开启技能时使自身已激活的盟约层数+8（每场战斗至多叠加24层）",
+            "traitBase": "「战斗中」每次开启技能时使自身已激活的盟约层数+4（每场战斗至多叠加8层）",
+            "traitElite": "「战斗中」每次开启技能时使自身已激活的盟约层数+8（每场战斗至多叠加16层）",
             "prototype": "Pith"
         },
         {
@@ -2215,19 +2248,16 @@
             "tier": 4,
             "tierRoman": "Ⅳ",
             "covenants": [
-                "莱塔尼亚",
-                "精准"
+                "莱塔尼亚"
             ],
             "majorCovenants": [
                 "莱塔尼亚"
             ],
-            "minorCovenants": [
-                "精准"
-            ],
+            "minorCovenants": [],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【莱塔尼亚】【精准】层数+1（每回合至多叠加8层）",
-            "traitElite": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【莱塔尼亚】【精准】层数+2（每回合至多叠加16层）",
+            "traitBase": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【莱塔尼亚】层数+1（每回合至多叠加14层）",
+            "traitElite": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【莱塔尼亚】层数+2（每回合至多叠加28层）",
             "prototype": "Pith"
         },
         {
@@ -2317,8 +2347,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【乌萨斯】【迅捷】层数+1（每场战斗至多叠加16层）",
-            "traitElite": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【乌萨斯】【迅捷】层数+2（每场战斗至多叠加32层）",
+            "traitBase": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【乌萨斯】【迅捷】层数+1（每场战斗至多叠加8层）",
+            "traitElite": "「战斗中」攻击范围内每有一名敌人被击倒使已激活的【乌萨斯】【迅捷】层数+2（每场战斗至多叠加16层）",
             "prototype": "Stormeye"
         },
         {
@@ -2435,8 +2465,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「休整期结束时」使已激活的【伊比利亚】叠加等同于场上所有干员售出价格的层数（每回合至多叠加12层）",
-            "traitElite": "「休整期结束时」使已激活的【伊比利亚】叠加等同于场上所有干员售出价格2倍的层数（每回合至多叠加24层）",
+            "traitBase": "「休整期结束时」使已激活的【伊比利亚】【奥术】叠加等同于场上所有干员售出价格的层数（每回合至多叠加16层）",
+            "traitElite": "「休整期结束时」使已激活的【伊比利亚】【奥术】叠加等同于场上所有干员售出价格2倍的层数（每回合至多叠加32层）",
             "prototype": "领主·Sharp"
         },
         {
@@ -2461,11 +2491,13 @@
             "tier": 5,
             "tierRoman": "Ⅴ",
             "covenants": [
-                "奥术"
+                "奥术",
+                "迅捷"
             ],
             "majorCovenants": [],
             "minorCovenants": [
-                "奥术"
+                "奥术",
+                "迅捷"
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
@@ -2489,8 +2521,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「休整期结束时」整备区每有一名干员，使已激活的【卡西米尔】【迅捷】层数+1",
-            "traitElite": "「休整期结束时」整备区每有一名干员，使已激活的【卡西米尔】【迅捷】层数+2",
+            "traitBase": "「休整期结束时」整备区每有一名干员，使已激活的【卡西米尔】【迅捷】层数+2",
+            "traitElite": "「休整期结束时」整备区每有一名干员，使已激活的【卡西米尔】【迅捷】层数+4",
             "prototype": "预备干员-先锋"
         },
         {
@@ -2550,9 +2582,9 @@
                 "投资人"
             ],
             "unknownCovenants": [],
-            "traitType": "作战能力",
-            "traitBase": "「战斗中」【炎】【投资人】每叠加3层，本干员攻击力+1%",
-            "traitElite": "「战斗中」【炎】【投资人】每叠加3层，本干员攻击力+2%",
+            "traitType": "整备能力",
+            "traitBase": "「休整期结束时」使下个休整期额外获得1资金（此特质在整备区也生效）",
+            "traitElite": "「休整期结束时」使下个休整期额外获得2资金（此特质在整备区也生效）",
             "prototype": "Misery"
         },
         {
@@ -2560,16 +2592,19 @@
             "tier": 5,
             "tierRoman": "Ⅴ",
             "covenants": [
-                "伊比利亚"
+                "伊比利亚",
+                "独行"
             ],
             "majorCovenants": [
                 "伊比利亚"
             ],
-            "minorCovenants": [],
+            "minorCovenants": [
+                "独行"
+            ],
             "unknownCovenants": [],
             "traitType": "作战能力",
-            "traitBase": "「战斗中」周围12格每有一名敌人被击倒自身回复3点技力",
-            "traitElite": "「战斗中」周围12格每有一名敌人被击倒自身回复6点技力",
+            "traitBase": "「战斗中」【伊比利亚】每叠加2层，本干员攻击力+1%",
+            "traitElite": "「战斗中」【伊比利亚】每叠加1层，本干员攻击力+1%",
             "prototype": "预备干员-近卫"
         },
         {
@@ -2610,8 +2645,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "作战能力",
-            "traitBase": "「战斗中」【叙拉古】【突袭】每叠加3层，本干员攻击力+1%",
-            "traitElite": "「战斗中」【叙拉古】【突袭】每叠加3层，本干员攻击力+2%",
+            "traitBase": "「战斗中」【叙拉古】【突袭】每叠加2层，本干员攻击力+1%",
+            "traitElite": "「战斗中」【叙拉古】【突袭】每叠加2层，本干员攻击力+2%",
             "prototype": "Sharp"
         },
         {
@@ -2638,12 +2673,15 @@
             "tier": 5,
             "tierRoman": "Ⅴ",
             "covenants": [
-                "叙拉古"
+                "叙拉古",
+                "聚合"
             ],
             "majorCovenants": [
                 "叙拉古"
             ],
-            "minorCovenants": [],
+            "minorCovenants": [
+                "聚合"
+            ],
             "unknownCovenants": [],
             "traitType": "特异化",
             "traitBase": "「进入休整期时」触发身前一格的其他干员的“获得时”类效果",
@@ -2681,9 +2719,9 @@
                 "不屈"
             ],
             "unknownCovenants": [],
-            "traitType": "作战能力",
-            "traitBase": "「战斗中」【灵巧】【不屈】每叠加3层，本干员攻击力+1%",
-            "traitElite": "「战斗中」【灵巧】【不屈】每叠加3层，本干员攻击力+2%",
+            "traitType": "持续叠加",
+            "traitBase": "「休整期结束时」使自身已激活的盟约层数+12",
+            "traitElite": "「休整期结束时」使自身已激活的盟约层数+24",
             "prototype": "Sharp"
         },
         {
@@ -2758,8 +2796,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「战斗中」每击倒一名敌人使已激活的【突袭】【不屈】层数+4（每回合至多叠加16层）",
-            "traitElite": "「战斗中」每击倒一名敌人使已激活的【突袭】【不屈】层数+8（每回合至多叠加32层）",
+            "traitBase": "「战斗中」部署时使已激活的【突袭】【不屈】层数+4（每回合至多叠加16层）",
+            "traitElite": "「战斗中」部署时使已激活的【突袭】【不屈】层数+8（每回合至多叠加32层）",
             "prototype": "Sharp"
         },
         {
@@ -2858,8 +2896,8 @@
             ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
-            "traitBase": "「休整期结束时」使已激活的【伊比利亚】【迅捷】层数+12",
-            "traitElite": "「休整期结束时」使已激活的【伊比利亚】【迅捷】层数+24",
+            "traitBase": "「休整期结束时」使已激活的【伊比利亚】【迅捷】层数+16",
+            "traitElite": "「休整期结束时」使已激活的【伊比利亚】【迅捷】层数+32",
             "prototype": "Misery"
         },
         {
@@ -2982,12 +3020,15 @@
             "tier": 6,
             "tierRoman": "Ⅵ",
             "covenants": [
-                "叙拉古"
+                "叙拉古",
+                "奥术"
             ],
             "majorCovenants": [
                 "叙拉古"
             ],
-            "minorCovenants": [],
+            "minorCovenants": [
+                "奥术"
+            ],
             "unknownCovenants": [],
             "traitType": "持续叠加",
             "traitBase": "「战斗中」每击倒一名敌人使已激活的【叙拉古】层数+2（每场战斗至多叠加20层）；（晋升为精锐状态时，使所有【叙拉古】干员获得此效果）",
@@ -2999,16 +3040,18 @@
             "tier": 6,
             "tierRoman": "Ⅵ",
             "covenants": [
-                "精准"
+                "精准",
+                "迅捷"
             ],
             "majorCovenants": [],
             "minorCovenants": [
-                "精准"
+                "精准",
+                "迅捷"
             ],
             "unknownCovenants": [],
             "traitType": "作战能力",
-            "traitBase": "「战斗中」【精准】每叠加4层，本干员技力自然回复速度+0.01/秒",
-            "traitElite": "「战斗中」【精准】每叠加2层，本干员技力自然回复速度+0.01/秒",
+            "traitBase": "「战斗中」【精准】【迅捷】每叠加5层，本干员攻击力+1%",
+            "traitElite": "「战斗中」【精准】【迅捷】每叠加5层，本干员攻击力+2%",
             "prototype": "Stormeye"
         },
         {
@@ -3082,9 +3125,9 @@
             ],
             "minorCovenants": [],
             "unknownCovenants": [],
-            "traitType": "作战能力",
-            "traitBase": "「战斗中」【卡西米尔】【谢拉格】【莱塔尼亚】每叠加6层，本干员技力自然回复速度+0.01/秒，生命上限+1%",
-            "traitElite": "「战斗中」【卡西米尔】【谢拉格】【莱塔尼亚】每叠加3层，本干员技力自然回复速度+0.01/秒，生命上限+1%",
+            "traitType": "持续叠加",
+            "traitBase": "「获得时」自身所属盟约层数+8（无需激活盟约）；「战斗中」部署时使自身已激活的盟约层数+8（每场战斗至多叠加24层）",
+            "traitElite": "「获得时」自身所属盟约层数+16（无需激活盟约）；「战斗中」部署时使自身已激活的盟约层数+16（每场战斗至多叠加48层）",
             "prototype": "Sharp"
         },
         {
