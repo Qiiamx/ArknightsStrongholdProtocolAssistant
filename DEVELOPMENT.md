@@ -51,6 +51,49 @@ git merge main
 注意：结构不能变（`covenants` / `operators` 两个数组，字段名同现有文件），否则会校验失败、按内置数据跑。
 软件更新时包里自带当时的 json，所以「软件更新」和「资料库更新」两条路都能拿到最新数据。
 
+## 分层更新（v0.4 起）
+
+安装包拆成三层，发版只发变化的那层：
+
+| 层 | 内容 | 位置 | 体积 | 多久变一次 |
+|---|---|---|---|---|
+| ① 固定依赖 | Python 运行时、numpy/opencv/onnxruntime/rapidocr、rapidocr 模型 | `_internal/` | ~150 MB | 几个月 |
+| ①b 可选依赖 | ortools（求解器） | `extras/`（按需下载） | 23 MB | 几乎不变 |
+| ② 核心程序 | `spa_quicklook/*.py` | `app.zip`（zipimport） | **63 KB** | 每次发版 |
+| ③ 资源 | `data/*.json` | `data/` | 116 KB | 换季/调整，热更 |
+
+**为什么能这么拆**：`packaging/ASPA.spec` 用 `bootstrap.py` 当入口并把
+`spa_quicklook` 排除在 exe 之外，应用代码只存在于 `app.zip` 里；启动器把
+`app.zip` 加进 `sys.path`，所以换代码 = 换一个 63 KB 的 zip。
+
+**启动器 `bootstrap.py` 做三件事**
+
+1. 上次下好的 `app.new.zip` → 覆盖 `app.zip`（旧版留 `app.prev.zip` 可回滚）
+2. 把 `app.zip`、`extras/` 放进 `sys.path`
+3. 后台线程读 release 的 `manifest.json`，比对 `appVersion`；
+   `runtimeVersion`（= `packaging/requirements-build.txt` 的哈希）一致才走增量，
+   不一致说明依赖变了，留给完整包更新
+
+**发版产物**（CI 自动构建，同一个 tag 下）
+
+```
+ASPA-win-x64.zip        完整包（含 app.zip + data/ + _internal）
+ASPA-win-x64.zip.sha256
+app.zip                 增量包，只有核心程序
+manifest.json           {appVersion, runtimeVersion, appSha256, ...}
+ortools-win-x64.zip     可选依赖，用户第一次点「成型」时下载
+```
+
+**只在改资源时**：不动版本号、不打 tag，直接改 `spa_quicklook/data/*.json`
+里的 `_meta.dataVersion` 并 push 到 `main` —— 客户端启动时按
+`library.active()` 那条路自己热更，不下载任何包。
+
+**只在改代码时**：照常打 tag，客户端启动时后台下 63 KB 的 `app.zip`，
+下次启动生效（不弹窗、不重启当前实例）。
+
+**依赖变了**（`requirements-build.txt` 改动）：`runtimeVersion` 会变，
+客户端检测到不一致就不做增量，走原来的完整包更新流程。
+
 ## 本地构建
 
 ```powershell

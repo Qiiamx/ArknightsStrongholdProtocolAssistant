@@ -1,0 +1,78 @@
+"""把 ortools 及其运行依赖打成一个可下载的 zip（「可选依赖」层）。
+
+客户端拿到后解压到安装目录的 extras/ 下，bootstrap 已经把这个目录加进
+sys.path —— 注意必须是**解压后的目录**，zipimport 装不了 .pyd/.dll。
+
+    python packaging/make_extras_zip.py dist/ortools-win-x64.zip
+"""
+
+from __future__ import annotations
+
+import site
+import sys
+import sysconfig
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+STAMP = (1980, 1, 1, 0, 0, 0)
+
+#: ortools 跑 CP-SAT 需要的包（pandas 是它的可选依赖，不带）
+PACKAGES = ("ortools", "absl", "google", "immutabledict", "immutabledict.py", "dateutil", "dateutil.py")
+
+
+def _site_packages() -> list[Path]:
+    out: list[Path] = []
+    for candidate in (sysconfig.get_paths().get("purelib"), sysconfig.get_paths().get("platlib")):
+        if candidate:
+            path = Path(candidate)
+            if path.is_dir() and path not in out:
+                out.append(path)
+    try:
+        for entry in site.getsitepackages():
+            path = Path(entry)
+            if path.is_dir() and path not in out:
+                out.append(path)
+    except Exception:
+        pass
+    return out
+
+
+def build(target: Path) -> tuple[Path, int]:
+    dirs = _site_packages()
+    if not dirs:
+        raise SystemExit("找不到 site-packages")
+    entries: list[tuple[Path, str]] = []
+    for root in dirs:
+        for name in PACKAGES:
+            path = root / name
+            if path.is_dir():
+                for file in sorted(path.rglob("*")):
+                    if file.is_file() and "__pycache__" not in file.parts:
+                        entries.append((file, str(Path(name) / file.relative_to(path)).replace("\\", "/")))
+            elif path.is_file():
+                entries.append((path, name))
+    if not entries:
+        raise SystemExit("没有找到 ortools，请在装了 ortools 的环境里执行")
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        target.unlink()
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for file, arcname in entries:
+            info = zipfile.ZipInfo(arcname, date_time=STAMP)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            zf.writestr(info, file.read_bytes())
+    return target, len(entries)
+
+
+def main(argv: list[str]) -> int:
+    target = Path(argv[1]) if len(argv) > 1 else ROOT / "dist" / "ortools-win-x64.zip"
+    out, count = build(target)
+    print(f"{out.name}: {out} ({count} 个文件, {out.stat().st_size / 1024 / 1024:.1f} MB)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

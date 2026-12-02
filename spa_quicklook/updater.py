@@ -9,13 +9,16 @@ directory and restarts the exe.
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import urllib.error
 import urllib.request
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -90,6 +93,67 @@ def fetch_bytes(url: str, timeout: float = 30, proxy: str | None = None) -> byte
     )
     with _opener(proxy).open(req, timeout=timeout) as resp:
         return resp.read()
+
+
+#: 可选依赖（求解器）的 release 资产名
+EXTRAS_ASSET = "ortools-win-x64.zip"
+
+
+def release_assets() -> dict[str, str]:
+    """最新 release 的「资产名 -> 下载地址」。"""
+    repo = repo_slug()
+    if not repo:
+        return {}
+    url = f"https://api.github.com/repos/{repo}/releases/latest"
+    req = urllib.request.Request(
+        url, headers={"User-Agent": f"ASPA/{__version__}", "Accept": "application/vnd.github+json"}
+    )
+    with _opener().open(req, timeout=20) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    return {
+        str(a.get("name")): str(a.get("browser_download_url"))
+        for a in (data.get("assets") or [])
+        if a.get("name") and a.get("browser_download_url")
+    }
+
+
+def install_extras(asset: str = EXTRAS_ASSET, on_status=None, proxy: str | None = None) -> Path:
+    """下载可选依赖并解压到 <安装目录>/extras（bootstrap 已把它加进 sys.path）。
+
+    必须是解压后的目录：zipimport 装不了 .pyd/.dll。
+    """
+    from .paths import EXTRAS_DIR, ensure_user_dir
+
+    url = release_assets().get(asset)
+    if not url:
+        raise RuntimeError(f"这个版本没有发布 {asset}")
+    if on_status:
+        on_status("下载求解器…")
+    with _opener(proxy).open(
+        urllib.request.Request(url, headers={"User-Agent": f"ASPA/{__version__}"}), timeout=180
+    ) as resp:
+        raw = resp.read()
+
+    ensure_user_dir()
+    EXTRAS_DIR.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="aspa-extras-"))
+    try:
+        with zipfile.ZipFile(io.BytesIO(raw)) as zf:
+            zf.extractall(work)
+        for item in work.iterdir():
+            target = EXTRAS_DIR / item.name
+            if item.is_dir():
+                shutil.copytree(item, target, dirs_exist_ok=True)
+            else:
+                shutil.copy2(item, target)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    import importlib
+
+    importlib.invalidate_caches()
+    if on_status:
+        on_status("求解器已安装")
+    return EXTRAS_DIR
 
 
 def version_tuple(text: str) -> tuple[int, ...]:

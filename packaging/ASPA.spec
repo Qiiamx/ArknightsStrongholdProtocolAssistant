@@ -15,10 +15,9 @@ ROOT = Path(SPECPATH).resolve().parent
 DATA = ROOT / "spa_quicklook" / "data"
 WINCAP = Path(os.environ.get("WINCAP_EXE", str(ROOT / "build" / "wincap2" / "wincap.exe")))
 
-datas = [
-    (str(DATA), "spa_quicklook/data"),
-]
-datas += collect_data_files("rapidocr_onnxruntime")
+# 应用代码（spa_quicklook\*.py）不进包：它在 app.zip 里，可以单独替换。
+# 数据也放在 exe 旁边（build_release.ps1 拷贝），不烤进 _internal。
+datas = collect_data_files("rapidocr_onnxruntime")
 
 hiddenimports = collect_submodules("rapidocr_onnxruntime") + [
     "onnxruntime",
@@ -27,11 +26,10 @@ hiddenimports = collect_submodules("rapidocr_onnxruntime") + [
     "yaml",
     "shapely",
     "pyclipper",
-    "spa_quicklook._build_version",
 ]
 
 a = Analysis(
-    [str(ROOT / "app.py")],    pathex=[str(ROOT)],
+    [str(ROOT / "bootstrap.py")],    pathex=[str(ROOT)],
     binaries=[],
     datas=datas,
     hiddenimports=hiddenimports,
@@ -39,6 +37,8 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     excludes=[
+        "spa_quicklook",
+        "ortools",
         "pytest",
         "matplotlib",
         "pandas",

@@ -11,7 +11,11 @@ from pathlib import Path
 FROZEN = bool(getattr(sys, "frozen", False))
 PKG_DIR = Path(__file__).resolve().parent
 APP_DIR = Path(sys.executable).resolve().parent if FROZEN else PKG_DIR.parent
-DATA_DIR = PKG_DIR / "data"
+# 应用代码在 app.zip 里（zipimport），所以数据不能跟着包走：
+# 打包后放 exe 旁边的 data/，源码运行才用包内的 data/。
+DATA_DIR = (APP_DIR / "data") if FROZEN else (PKG_DIR / "data")
+#: 可选依赖（ortools）按需下载到这里，bootstrap 会把它加进 sys.path
+EXTRAS_DIR = APP_DIR / "extras"
 
 if FROZEN:
     USER_DIR = Path(os.environ.get("APPDATA", str(Path.home()))) / "SPAQuickLook"
@@ -78,7 +82,3 @@ def screenshots_dir() -> Path:
 
 def game_data_path() -> Path:
     return DATA_DIR / "covenants_operators_regulation.json"
-
-
-def counter_data_path() -> Path:
-    return DATA_DIR / "enemy_counter_matrix.json"
