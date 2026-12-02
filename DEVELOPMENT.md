@@ -100,7 +100,7 @@ ortools-win-x64.zip     可选依赖，用户第一次点「成型」时下载
 python -m venv .build-venv
 .\.build-venv\Scripts\python.exe -m pip install -r packaging\requirements-build.txt
 powershell -ExecutionPolicy Bypass -File packaging\build_release.ps1 `
-  -Version 0.2.6 -Repo Qiiamx/ArknightsStrongholdProtocolAssistant `
+  -Version 0.2.7 -Repo Qiiamx/ArknightsStrongholdProtocolAssistant `
   -PythonExe .\.build-venv\Scripts\python.exe
 ```
 
