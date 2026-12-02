@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from .paths import counter_data_path, default_preset, game_data_path
+from .paths import default_preset, game_data_path
 from .game import GameData, Recognition
 from .stackers import StackerPreset, group_by_tier, remaining, tier_roman
 from spa_quicklook.capture import capture_client_area, find_game
@@ -91,7 +91,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--debug", type=Path, help="write a debug overlay PNG")
     parser.add_argument("--preset", type=Path, default=default_preset())
     parser.add_argument("--game-data", type=Path, default=game_data_path())
-    parser.add_argument("--counter-data", type=Path, default=counter_data_path())
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -133,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
             return 3
 
         rec_dict, _ = _to_recognition_dict(rec)
-        game = GameData(args.game_data, args.counter_data)
+        game = GameData(args.game_data)
         preset = StackerPreset.load(args.preset, game)
         rows, _banned, _unknown = remaining(game, Recognition.from_dict(rec_dict), preset)
         payload = {

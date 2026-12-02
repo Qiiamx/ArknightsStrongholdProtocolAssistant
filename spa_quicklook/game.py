@@ -12,6 +12,18 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+#: 附加盟约的显示顺序（按实际使用频率/习惯排，数据里的顺序不参与显示）
+MINOR_ORDER = (
+    "精准", "奥术", "迅捷", "灵巧", "聚合", "坚守", "助力", "不屈",
+    "突袭", "调和", "协防干员", "独行", "绝技", "奇迹", "远见", "投资人",
+)
+_MINOR_INDEX = {name: i for i, name in enumerate(MINOR_ORDER)}
+
+
+def _in_minor_order(covenants):
+    """按 MINOR_ORDER 排序；表里没写的盟约保持原顺序排在最后。"""
+    return sorted(covenants, key=lambda c: _MINOR_INDEX.get(c.name, len(MINOR_ORDER)))
+
 
 @dataclass(frozen=True)
 class Covenant:
@@ -42,7 +54,6 @@ class GameData:
     def __init__(
         self,
         path: Path | None = None,
-        counter_path: Path | None = None,
         payload: dict[str, Any] | None = None,
     ):
         if payload is not None:
@@ -73,20 +84,7 @@ class GameData:
                 trait_elite=o.get("traitElite") or "",
             )
         self.majors = [c for c in self.covenants.values() if c.cls == "major"]
-        self.minors = [c for c in self.covenants.values() if c.cls == "minor"]
-        self.counter: dict[str, dict[str, float]] = {}
-        self.counter_confidence: dict[str, str] = {}
-        if counter_path and counter_path.exists():
-            matrix = json.loads(counter_path.read_text(encoding="utf-8"))
-            for row in matrix.get("matrix", []):
-                tag = row["tag"]
-                weights: dict[str, float] = {}
-                for item in row.get("counters", []):
-                    weights[item["covenant"]] = max(weights.get(item["covenant"], 0.0), 0.8)
-                for item in row.get("suffers", []):
-                    weights[item["covenant"]] = min(weights.get(item["covenant"], 0.0), -0.8)
-                self.counter[tag] = weights
-                self.counter_confidence[tag] = row.get("confidence") or "low"
+        self.minors = _in_minor_order([c for c in self.covenants.values() if c.cls == "minor"])
 
     def operators_with(self, covenant: str) -> list[Operator]:
         return [o for o in self.operators.values() if covenant in o.covenants]
