@@ -16,7 +16,7 @@ from .cli import _to_recognition_dict
 from .dialogs import dark_scrollbar
 from .game import GameData, Recognition
 from .ocr import OcrEngine
-from .paths import counter_data_path, screenshots_dir
+from .paths import screenshots_dir
 from .recognize import read_image, recognize, set_covenants
 from .stackers import (
     StackerPreset,
@@ -61,6 +61,7 @@ class SidePanel:
         self.game = None
         self.library_info: library.LibraryInfo | None = None
         self.editor = None
+        self.lineup = None
         self.last_rec: dict[str, Any] | None = None
         self.last_rec_dict: dict[str, Any] | None = None
         self.cov_available: dict[str, bool] = {}
@@ -99,7 +100,9 @@ class SidePanel:
 
         title = tk.Label(
             self.header,
-            text="ASPA 卫戍速查",
+            # 360px 的侧栏放不下「ASPA 卫戍速查」+ 4 个按钮（需要 419px），
+            # pack 从右边占位，最后打包的按钮会被挤成 0 宽，所以标题只留中文。
+            text="卫戍速查",
             bg=BG,
             fg=ACCENT,
             font=FONT_TITLE,
@@ -239,11 +242,20 @@ class SidePanel:
         self.filter_label.pack(fill="x", padx=10, pady=(4, 0))
         self.filter_frame = tk.Frame(self.content, bg=PANEL)
         self.filter_frame.pack(fill="x", padx=4, pady=(1, 2))
+        # 「已选组合」这行同时是「阵容成型」的入口：点一下就打开成型窗口。
         self.selected_label = tk.Label(
             self.content, text="已选组合：未勾选", bg=PANEL, fg=OK,
             font=("Microsoft YaHei UI", 10, "bold"), anchor="w", justify="left", wraplength=300,
+            cursor="hand2",
         )
         self.selected_label.pack(fill="x", padx=10, pady=(2, 4))
+        self.selected_label.bind("<Button-1>", lambda _e: self._open_lineup())
+        self.selected_label.bind(
+            "<Enter>", lambda _e: self.selected_label.configure(fg=ACCENT, bg=BORDER)
+        )
+        self.selected_label.bind(
+            "<Leave>", lambda _e: self.selected_label.configure(fg=OK, bg=PANEL)
+        )
         self.ops_frame = tk.Frame(self.content, bg=PANEL)
         self.ops_frame.pack(fill="both", expand=True, padx=4, pady=(0, 8))
 
@@ -609,8 +621,9 @@ class SidePanel:
         self.cov_label.configure(text=f"盟约：大 {ma}/{len(majors)} 可用 · 小 {mi}/{len(minors)} 可用")
 
     def _update_selected_label(self) -> None:
+        hint = "   ▸ 成型"
         if not self.selected_ops or self.game is None:
-            self.selected_label.configure(text="已选组合：未勾选")
+            self.selected_label.configure(text="已选组合：未勾选" + hint)
             return
         try:
             preset = StackerPreset.load(self.preset_path, self.game)
@@ -623,10 +636,10 @@ class SidePanel:
                 continue
             counts.update(op.covenants)
         if not counts:
-            self.selected_label.configure(text="已选组合：—")
+            self.selected_label.configure(text="已选组合：—" + hint)
             return
         text = "  ".join(f"{count}{name}" for name, count in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
-        self.selected_label.configure(text=f"已选组合：{text}")
+        self.selected_label.configure(text=f"已选组合：{text}{hint}")
 
     def _recognition(self) -> Recognition:
         return Recognition(
@@ -710,7 +723,7 @@ class SidePanel:
     def _load_game_data(self) -> None:
         try:
             payload, info = library.active()
-            self.game = GameData(payload=payload, counter_path=counter_data_path())
+            self.game = GameData(payload=payload)
             self.library_info = info
             set_covenants(
                 [c.name for c in self.game.majors],
@@ -1000,6 +1013,47 @@ class SidePanel:
 
     def _on_editor_closed(self) -> None:
         self.editor = None
+
+    # -------------------------------------------------------------- 阵容成型
+    def _open_lineup(self) -> None:
+        if self.game is None:
+            self.status.configure(text="数据未加载，无法成型", fg=BAD)
+            return
+        # 缺条件也照开，把原因写在窗口里——只闪一行状态栏，用户会以为按钮坏了。
+        notice = ''
+        if not self.selected_ops:
+            notice = "还没有勾选场上干员：先在侧栏干员列表里勾上你现在场上的人。"
+        elif not any(self.cov_available.get(n) for n in self._major_names() + self._minor_names()):
+            notice = "还没有可用盟约：先在盟约区点「全可」，或先点「截图识别」；候选池现在是空的。"
+        try:
+            from .lineup_dialog import LineupDialog
+
+            ordered = [
+                op.name
+                for op in sorted(
+                    self.game.operators.values(), key=lambda o: (-o.tier, o.name)
+                )
+                if op.name in self.selected_ops
+            ]
+            self.lineup = LineupDialog(
+                self.root,
+                self.game,
+                self._recognition(),
+                ordered,
+                self.preset_path,
+                on_applied=self._on_lineup_applied,
+                notice=notice,
+            )
+        except Exception as exc:
+            self.status.configure(text=f"成型窗口打开失败：{exc}", fg=BAD)
+
+    def _on_lineup_applied(self) -> None:
+        """方案写进名单后，按新名单重画侧栏。"""
+        self.status.configure(text="成型方案已写入名单", fg=MUTED)
+        if self.last_rec is not None and self.last_rec_dict is not None:
+            self._show_result(self.last_rec, self.last_rec_dict)
+        else:
+            self._render_ops()
 
     def close(self) -> None:
         self.closed = True
