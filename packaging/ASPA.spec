@@ -27,6 +27,11 @@ hiddenimports = collect_submodules("rapidocr_onnxruntime") + [
     "shapely",
     "pyclipper",
 ]
+# spa_quicklook 被排除在分析之外，GUI 依赖只能靠 hiddenimports 收进来：
+# - tkinter：启动器不 import 它，不显式收集的话打包版一开窗口就 ModuleNotFoundError
+# - numpy.core：cv2 导入时要 `numpy.core.multiarray`（numpy 2.x 的兼容 shim），
+#   静态分析收不到这个子模块
+hiddenimports += collect_submodules("tkinter") + collect_submodules("numpy.core")
 
 a = Analysis(
     [str(ROOT / "bootstrap.py")],    pathex=[str(ROOT)],

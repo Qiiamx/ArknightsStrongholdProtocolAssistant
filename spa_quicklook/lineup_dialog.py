@@ -345,8 +345,13 @@ class LineupDialog:
         threading.Thread(target=worker, daemon=True).start()
 
     def _solver_ready(self) -> None:
-        self.solver_btn.destroy()
-        self._show_status("求解器已安装，可以点「求解」了", OK)
+        if solver.is_available():
+            self.solver_btn.destroy()
+            self._show_status("求解器已安装，可以点「求解」了", OK)
+        else:
+            # 解压成功但 import 失败（缺 DLL、杀软拦截等）：给退路，别假装好了。
+            self.solver_btn.configure(state="normal", text="重试下载求解器")
+            self._show_status("求解器已解压但加载失败，试试重启程序", BAD)
 
     def _solver_failed(self, exc: Exception) -> None:
         self.solver_btn.configure(state="normal", text="重试下载求解器")
