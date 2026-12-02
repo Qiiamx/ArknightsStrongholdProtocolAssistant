@@ -64,7 +64,7 @@ def build(target: Path) -> tuple[Path, int]:
             elif path.is_file():
                 entries.append((path, name))
     if not entries:
-        raise SystemExit("没有找到 ortools，请在装了 ortools 的环境里执行")
+        raise SystemExit("ortools not found; run this in an environment with ortools installed")
 
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists():
@@ -79,9 +79,15 @@ def build(target: Path) -> tuple[Path, int]:
 
 
 def main(argv: list[str]) -> int:
+    # CI（Windows runner）的 stdout 是 cp1252，直接 print 中文会 UnicodeEncodeError。
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     target = Path(argv[1]) if len(argv) > 1 else ROOT / "dist" / "ortools-win-x64.zip"
     out, count = build(target)
-    print(f"{out.name}: {out} ({count} 个文件, {out.stat().st_size / 1024 / 1024:.1f} MB)")
+    print(f"{out.name}: {out} ({count} files, {out.stat().st_size / 1024 / 1024:.1f} MB)")
     return 0
 
 
