@@ -31,6 +31,9 @@ PACKAGES = (
     "tzdata",
 )
 
+#: 冻结环境缺的标准库包：pandas -> zoneinfo（PyInstaller 不会自动带上）
+STDLIB_PACKAGES = ("zoneinfo",)
+
 
 def _site_packages() -> list[Path]:
     out: list[Path] = []
@@ -54,15 +57,32 @@ def build(target: Path) -> tuple[Path, int]:
     if not dirs:
         raise SystemExit("找不到 site-packages")
     entries: list[tuple[Path, str]] = []
+    seen: set[str] = set()
+
+    def add_tree(base: Path, name: str) -> None:
+        for file in sorted(base.rglob("*")):
+            if not file.is_file() or "__pycache__" in file.parts:
+                continue
+            arcname = str(Path(name) / file.relative_to(base)).replace("\\", "/")
+            if arcname not in seen:
+                seen.add(arcname)
+                entries.append((file, arcname))
+
     for root in dirs:
         for name in PACKAGES:
             path = root / name
             if path.is_dir():
-                for file in sorted(path.rglob("*")):
-                    if file.is_file() and "__pycache__" not in file.parts:
-                        entries.append((file, str(Path(name) / file.relative_to(path)).replace("\\", "/")))
-            elif path.is_file():
+                add_tree(path, name)
+            elif path.is_file() and name not in seen:
+                seen.add(name)
                 entries.append((path, name))
+
+    # 标准库里的 zoneinfo：不在 site-packages，但从解释器的 stdlib 目录取
+    stdlib = Path(sysconfig.get_paths().get("stdlib") or "")
+    for name in STDLIB_PACKAGES:
+        path = stdlib / name
+        if path.is_dir():
+            add_tree(path, name)
     if not entries:
         raise SystemExit("ortools not found; run this in an environment with ortools installed")
 

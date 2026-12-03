@@ -192,21 +192,6 @@ class LineupDialog:
                 anchor="w", justify="left", wraplength=760, padx=10, pady=6,
             ).pack(fill="x", pady=(0, 8))
 
-        # 求解器是可选的（默认不随包发布），没装就在这里给下载入口
-        if not solver.is_available():
-            bar = tk.Frame(inner, bg=BG)
-            bar.pack(fill="x", pady=(0, 6))
-            tk.Label(
-                bar, text="求解器（ortools）还没安装，暂时不能求解。", bg=BG, fg=BAD,
-                font=FONT_SMALL, anchor="w",
-            ).pack(side="left")
-            self.solver_btn = tk.Button(
-                bar, text="下载求解器（约 23 MB）", command=self._install_solver,
-                bg=PANEL, fg=ACCENT, relief="flat", bd=0, font=FONT_SMALL,
-                padx=10, pady=2, cursor="hand2",
-            )
-            self.solver_btn.pack(side="left", padx=8)
-
         # 场上名单 + 当前层数
         names = "、".join(self.on_field) if self.on_field else "（还没勾选）"
         tk.Label(
@@ -264,6 +249,20 @@ class LineupDialog:
             bar, text="求解", command=self._solve, bg=ACCENT, fg="#062022", relief="flat",
             bd=0, font=("Microsoft YaHei UI", 11, "bold"), padx=26, pady=6, cursor="hand2",
         ).pack(side="left")
+
+        # 求解器是可选的（默认不随包发布）：提示和下载入口都放在「求解」旁边
+        self.solver_btn: tk.Button | None = None
+        if not solver.is_available():
+            tk.Label(
+                bar, text="求解器未安装", bg=BG, fg=BAD, font=FONT_SMALL,
+            ).pack(side="left", padx=(10, 4))
+            self.solver_btn = tk.Button(
+                bar, text="下载（约 23 MB）", command=self._install_solver,
+                bg=PANEL, fg=ACCENT, activebackground=BORDER, activeforeground=TEXT,
+                relief="flat", bd=0, font=FONT_SMALL, padx=10, pady=4, cursor="hand2",
+            )
+            self.solver_btn.pack(side="left")
+
         self.status = tk.Label(bar, text="挑好目标后点「求解」", bg=BG, fg=MUTED, font=FONT_SMALL)
         self.status.pack(side="left", padx=12)
 
@@ -330,7 +329,8 @@ class LineupDialog:
         except Exception as exc:  # pragma: no cover
             self._show_status(f"更新模块不可用：{exc}", BAD)
             return
-        self.solver_btn.configure(state="disabled", text="下载中…")
+        if self.solver_btn is not None:
+            self.solver_btn.configure(state="disabled", text="下载中…")
         self._show_status("开始下载求解器…", MUTED)
 
         def worker() -> None:
@@ -345,16 +345,21 @@ class LineupDialog:
         threading.Thread(target=worker, daemon=True).start()
 
     def _solver_ready(self) -> None:
-        if solver.is_available():
-            self.solver_btn.destroy()
-            self._show_status("求解器已安装，可以点「求解」了", OK)
-        else:
-            # 解压成功但 import 失败（缺 DLL、杀软拦截等）：给退路，别假装好了。
-            self.solver_btn.configure(state="normal", text="重试下载求解器")
-            self._show_status("求解器已解压但加载失败，试试重启程序", BAD)
+        error = solver.import_error()
+        if not error:
+            if self.solver_btn is not None:
+                self.solver_btn.destroy()
+                self.solver_btn = None
+            self._show_status("求解器已就绪，可以点「求解」了", OK)
+            return
+        # 下载成功了但还是 import 不进来：把真实原因显示出来，别只说「不可用」
+        if self.solver_btn is not None:
+            self.solver_btn.configure(state="normal", text="重试下载")
+        self._show_status(f"求解器装好了但加载失败：{error}", BAD)
 
     def _solver_failed(self, exc: Exception) -> None:
-        self.solver_btn.configure(state="normal", text="重试下载求解器")
+        if self.solver_btn is not None:
+            self.solver_btn.configure(state="normal", text="重试下载")
         self._show_status(f"求解器下载失败：{exc}", BAD)
 
     def _render_block_chips(self) -> None:
@@ -520,7 +525,7 @@ class LineupDialog:
             self._render_plans([], targets, budget)
             return
         except solver.SolverUnavailable as exc:
-            self._show_status(f"求解器不可用：{exc}", BAD)
+            self._show_status(f"求解器不可用：{exc}；点左边的「下载」装一下", BAD)
             self._render_plans([], targets, budget)
             return
 

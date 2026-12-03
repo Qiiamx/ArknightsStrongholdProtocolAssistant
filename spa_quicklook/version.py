@@ -9,7 +9,7 @@ from __future__ import annotations
 try:
     from ._build_version import __version__  # type: ignore
 except Exception:
-    __version__ = "0.2.7"
+    __version__ = "0.2.8"
 
 APP_NAME = "ASPA"
 

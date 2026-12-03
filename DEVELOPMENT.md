@@ -71,7 +71,7 @@ git merge main
 1. 上次下好的 `app.new.zip` → 覆盖 `app.zip`（旧版留 `app.prev.zip` 可回滚）
 2. 把 `app.zip`、`extras/` 放进 `sys.path`
 3. 后台线程读 release 的 `manifest.json`，比对 `appVersion`；
-   `runtimeVersion`（= `packaging/requirements-build.txt` 的哈希）一致才走增量，
+   `runtimeVersion`（= 依赖清单 + `ASPA.spec` + `bootstrap.py` 的哈希）一致才走增量，
    不一致说明依赖变了，留给完整包更新
 
 **发版产物**（CI 自动构建，同一个 tag 下）

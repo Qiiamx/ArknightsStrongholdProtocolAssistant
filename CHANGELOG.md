@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.8
+
+- 修复「下载了求解器但还是报错」：`ortools` 的 `cp_model` 会 `import pandas`，pandas 的 C 扩展要标准库 `zoneinfo`，而 PyInstaller 的 `base_library.zip` 里没有它，所以装完仍报 `No module named 'zoneinfo'`。现在 `zoneinfo` 一并打进 `ortools-win-x64.zip`（约 34 MB），并加进打包 hiddenimports，以后完整包自带。
+- 求解器下载入口从窗口顶部挪到「求解」旁边；装完会真的复查能不能 import，失败时显示具体原因（可重试），不再只说“不可用”。
+- 更新流程重做：软件本体和资料库合并成一次检查、**一个弹窗**，确认后立即开始下载（资料库先装、软件随后下载并自动重启），不再有第二、第三次确认；侧栏底部那个「更新」按钮已移除，改从 设置 → 更新 → 「检查更新」触发。
+- `runtimeVersion` 指纹改为覆盖「依赖清单 + `ASPA.spec` + `bootstrap.py`」，这类固定层改动会正确触发完整包更新（以前只哈希依赖清单，改了 spec 也会被当成增量）。
+
 ## v0.2.7
 
 - 修复 v0.2.6 完整包启动时报 `No module named 'ctypes.wintypes'`：应用代码被排除在 PyInstaller 分析之外后，它才用到的标准库/子模块（`ctypes.wintypes`、`difflib`、`base64` 等）没有被收集。现在打包时按源码静态扫描 app 代码的全部 import，自动补进 hiddenimports（ortools 仍作为可选依赖排除在外）。

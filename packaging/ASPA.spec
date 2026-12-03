@@ -71,6 +71,10 @@ hiddenimports = collect_submodules("rapidocr_onnxruntime") + [
     "yaml",
     "shapely",
     "pyclipper",
+    # ortools 的 cp_model 会 import pandas，pandas 的 C 扩展要标准库 zoneinfo；
+    # PyInstaller 的 base_library.zip 里没有它，不显式收进来打包版一用求解器就
+    # ModuleNotFoundError: No module named 'zoneinfo'.
+    "zoneinfo",
 ]
 # app 代码里的所有 import（含 `ctypes.wintypes` 这类子模块）
 hiddenimports += sorted(app_imports(DATA.parent))

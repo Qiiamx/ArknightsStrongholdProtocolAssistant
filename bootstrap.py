@@ -99,8 +99,10 @@ def prepare_path(root: Path) -> Path:
     zip_path = root / APP_ZIP
     if zip_path.exists() and str(zip_path) not in sys.path:
         sys.path.insert(0, str(zip_path))
+    # 用登录即占位：用户可能在本次运行里才下载求解器，
+    # 那时只要把文件解压进这个目录就能 import（不需要重启）。
     extras = root / "extras"
-    if extras.is_dir() and str(extras) not in sys.path:
+    if str(extras) not in sys.path:
         sys.path.append(str(extras))
     return zip_path
 

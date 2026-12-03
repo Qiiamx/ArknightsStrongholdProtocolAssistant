@@ -81,10 +81,18 @@ $versionInfo = @{ version = $Version; repo = $Repo } | ConvertTo-Json
 # 依赖指纹：requirements-build.txt 一变，客户端就知道这次必须走完整包。
 # 必须先把换行统一成 LF 再哈希：CI (core.autocrlf) 和本地工作区的行尾不同，
 # 直接哈希会让同一个 requirements 算出两个指纹，增量更新会被误判为依赖变化。
-$reqPath = Join-Path $Root "packaging\requirements-build.txt"
-$reqText = ([IO.File]::ReadAllText($reqPath)) -replace "`r`n", "`n"
+# 指纹覆盖所有「层 1」的输入：依赖清单、spec、启动器。任何一个变了，
+# 客户端都必须走完整包；只改 app.zip 里的代码不会动到这里。
+$runtimeInputs = @(
+    "packaging\requirements-build.txt",
+    "packaging\ASPA.spec",
+    "bootstrap.py"
+) | ForEach-Object {
+    (([IO.File]::ReadAllText((Join-Path $Root $_))) -replace "`r`n", "`n")
+}
+$runtimeText = $runtimeInputs -join "`n"
 $reqHash = [Security.Cryptography.SHA256]::Create().ComputeHash(
-    [Text.Encoding]::UTF8.GetBytes($reqText)
+    [Text.Encoding]::UTF8.GetBytes($runtimeText)
 )
 $runtimeVersion = (($reqHash | ForEach-Object { $_.ToString("x2") }) -join "").Substring(0, 12)
 [IO.File]::WriteAllText((Join-Path $AppDir "runtime.version"), $runtimeVersion, (New-Object System.Text.UTF8Encoding($false)))
