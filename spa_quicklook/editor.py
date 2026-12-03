@@ -43,14 +43,14 @@ class PresetEditor:
         game: GameData,
         preset_path: Path,
         on_saved: Callable[[Path], None] | None = None,
-        on_check_library: Callable[[str], None] | None = None,
+        on_check_updates: Callable[[str], None] | None = None,
         on_closed: Callable[[], None] | None = None,
         library_info: "library.LibraryInfo | None" = None,
     ):
         self.game = game
         self.path = Path(preset_path)
         self.on_saved = on_saved
-        self.on_check_library = on_check_library
+        self.on_check_updates = on_check_updates
         self.on_closed = on_closed
         self.library_info = library_info
         self.data = StackerPreset.load(self.path, game)
@@ -133,13 +133,13 @@ class PresetEditor:
         )
         self.library_label.pack(side="left", pady=6)
         tk.Button(
-            lib_row, text="检查资料库", command=self._check_library, bg=BG, fg=ACCENT,
+            lib_row, text="检查更新", command=self._check_updates, bg=BG, fg=ACCENT,
             activebackground=BORDER, activeforeground=TEXT, relief="flat", bd=0,
             font=FONT_SMALL, padx=10, pady=3, cursor="hand2",
         ).pack(side="right", padx=8, pady=6)
         tk.Label(
             lib_box,
-            text="干员盟约 / 特质的新赛季数据可以从仓库更新；检测和下载都走下面的代理。软件更新时也会带上最新资料库。",
+            text="一键检查软件本体和资料库：有更新会弹窗确认，确认后立即开始下载。检测和下载都走下面的代理。",
             bg=PANEL, fg=MUTED, font=FONT_SMALL, anchor="w", justify="left", wraplength=900,
         ).pack(fill="x", padx=10, pady=(0, 5))
         self._update_library_label()
@@ -381,11 +381,11 @@ class PresetEditor:
         text = self.library_info.label if self.library_info is not None else "未加载"
         self.library_label.configure(text=f"资料库：{text}")
 
-    def _check_library(self) -> None:
-        if self.on_check_library is None:
+    def _check_updates(self) -> None:
+        if self.on_check_updates is None:
             self.status.configure(text="资料库检查只在本程序里可用", fg=MUTED)
             return
-        self.on_check_library(self.proxy_var.get().strip())
+        self.on_check_updates(self.proxy_var.get().strip())
         self.status.configure(text="检查资料库中…（结果会弹窗）", fg=MUTED)
 
     def reload_data(self, game: GameData, info: "library.LibraryInfo | None" = None) -> None:

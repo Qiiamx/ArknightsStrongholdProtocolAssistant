@@ -46,6 +46,15 @@ def is_available() -> bool:
     return True
 
 
+def import_error() -> str:
+    """求解器为什么用不了（给界面显示用）；可用时返回空串。"""
+    try:
+        _import_cp_model()
+    except SolverUnavailable as exc:
+        return str(exc)
+    return ""
+
+
 def _import_cp_model():
     try:
         from ortools.sat.python import cp_model  # noqa: PLC0415  (延迟导入是有意为之)

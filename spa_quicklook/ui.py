@@ -5,6 +5,7 @@ from __future__ import annotations
 import tempfile
 import threading
 import tkinter as tk
+from tkinter import messagebox
 import sys
 from collections import Counter
 from pathlib import Path
@@ -86,8 +87,7 @@ class SidePanel:
         self._place_initial()
         self._tick()
         self.root.after(150, self._initial_scan_hint)
-        self.root.after(3000, self._auto_check_update)
-        self.root.after(2500, self._auto_check_library)
+        self.root.after(2500, self._auto_check_updates)
 
     # ------------------------------------------------------------------ UI
     def _build(self) -> None:
@@ -294,23 +294,6 @@ class SidePanel:
             cursor="hand2",
         )
         self.reload_btn.pack(side="left", padx=(6, 0))
-
-        self.update_btn = tk.Button(
-            footer,
-            text="更新",
-            command=self._on_update_click,
-            bg=PANEL,
-            fg=TEXT,
-            activebackground=BORDER,
-            activeforeground=TEXT,
-            relief="flat",
-            bd=0,
-            font=FONT_SMALL,
-            padx=8,
-            pady=8,
-            cursor="hand2",
-        )
-        self.update_btn.pack(side="left", padx=(6, 0))
 
         self.status = tk.Label(
             outer, text=f"v{__version__} · 准备就绪", bg=BG, fg=MUTED,
@@ -741,69 +724,30 @@ class SidePanel:
         self._render_ops()
 
     # ------------------------------------------------------------- library
-    def _auto_check_library(self) -> None:
+    # ---------------------------------------------------------------- 更新
+    def _auto_check_updates(self) -> None:
         if not getattr(sys, "frozen", False):
             return
-        threading.Thread(target=self._library_worker, args=(None, False), daemon=True).start()
+        self.check_updates(manual=False)
 
-    def check_library(self, proxy: str | None = None) -> None:
-        """手动检查资料库（设置页按钮），proxy 用输入框里的值。"""
-        if self.busy:
+    def check_updates(self, manual: bool = True, proxy: str | None = None) -> None:
+        """一次性检查「软件本体 + 资料库」，结果只用弹窗沟通。"""
+        if self.updating:
             return
-        self.status.configure(text="检查资料库中…", fg=WARN)
-        threading.Thread(target=self._library_worker, args=(proxy, True), daemon=True).start()
+        self.status.configure(text="检查更新中…", fg=WARN)
+        threading.Thread(target=self._updates_worker, args=(proxy, manual), daemon=True).start()
 
-    def _library_worker(self, proxy: str | None, manual: bool) -> None:
-        try:
-            data = library.check_remote(proxy=proxy)
-        except Exception as exc:
-            message = str(exc)
-            self.root.after(0, lambda: self._library_failed(message, manual))
-            return
-        self.root.after(0, lambda: self._library_checked(data, manual))
-
-    def _library_failed(self, message: str, manual: bool) -> None:
-        if manual:
-            self.status.configure(text=f"资料库检查失败：{message[:80]}", fg=BAD)
-
-    def _library_checked(self, data: dict[str, Any] | None, manual: bool) -> None:
-        current = self.library_info
-        if data is None:
-            self._library_failed("下载内容不是有效的资料库", manual)
-            return
-        version = library.version_of(data)
-        if current is None or not library.has_update(data, current.version):
-            if manual:
-                self.status.configure(text=f"资料库已是最新（{current.version if current else '?'}）", fg=MUTED)
-            return
-        from tkinter import messagebox
-
-        parent: tk.Misc = self.root
+    def _dialog_parent(self) -> tk.Misc:
         if self.editor is not None:
             try:
                 if self.editor.win.winfo_exists():
-                    parent = self.editor.win
+                    return self.editor.win
             except Exception:
                 self.editor = None
+        return self.root
 
-        if not messagebox.askyesno(
-            "资料库有更新",
-            f"干员盟约 / 特质资料库可以更新：\n\n{current.version} → {version}\n"
-            f"{len(data.get('operators') or [])} 名干员、{len(data.get('covenants') or [])} 个盟约\n\n"
-            "更新后「重置」和默认名单都按新资料库来。现在下载吗？",
-            parent=parent,
-        ):
-            if manual:
-                self.status.configure(text="资料库保持当前版本", fg=MUTED)
-            return
-        try:
-            info = library.install(data)
-        except Exception as exc:
-            messagebox.showerror("资料库更新失败", str(exc), parent=self.root)
-            return
-        self._after_library_installed(info)
-
-    def _after_library_installed(self, info: library.LibraryInfo | None = None) -> None:
+    def _after_library_installed(self, info: "library.LibraryInfo | None" = None) -> None:
+        """资料库换了以后要把 GameData 和名单一起换掉。"""
         if info is not None:
             self.library_info = info
         self._load_game_data()
@@ -816,65 +760,74 @@ class SidePanel:
             except Exception:
                 self.editor = None
 
-    def _auto_check_update(self) -> None:
-        if not getattr(sys, "frozen", False):
-            return
-        threading.Thread(target=self._check_update_worker, args=(False,), daemon=True).start()
-
-    def _on_update_click(self) -> None:
-        if self.update_info is not None:
-            self._download_update()
-            return
-        self.update_btn.configure(state="disabled", text="检查中…")
-        threading.Thread(target=self._check_update_worker, args=(True,), daemon=True).start()
-
-    def _check_update_worker(self, manual: bool) -> None:
+    def _updates_worker(self, proxy: str | None, manual: bool) -> None:
+        info: UpdateInfo | None = None
+        remote: dict[str, Any] | None = None
+        error = ""
         try:
             info = check_latest()
-            self.root.after(0, lambda: self._update_checked(info, manual))
         except Exception as exc:
-            message = str(exc)
-            self.root.after(0, lambda: self._update_failed(message, manual))
+            error = str(exc)
+        try:
+            remote = library.check_remote(proxy=proxy)
+        except Exception as exc:
+            error = error or str(exc)
+        self.root.after(0, lambda: self._updates_checked(info, remote, error, manual))
 
-    def _update_checked(self, info: UpdateInfo | None, manual: bool) -> None:
-        self.update_btn.configure(state="normal")
+    def _updates_checked(
+        self,
+        info: UpdateInfo | None,
+        remote: dict[str, Any] | None,
+        error: str,
+        manual: bool,
+    ) -> None:
+        current = self.library_info
+        lib_new = bool(remote) and current is not None and library.has_update(remote, current.version)
+
+        if info is None and not lib_new:
+            if error:
+                self.status.configure(text=f"检查更新失败：{error[:60]}", fg=BAD)
+                if manual:
+                    messagebox.showerror("检查更新", error, parent=self._dialog_parent())
+            else:
+                self.status.configure(text=f"v{__version__} · 已是最新", fg=MUTED)
+                if manual:
+                    messagebox.showinfo(
+                        "检查更新", f"已是最新版本（v{__version__}）。", parent=self._dialog_parent()
+                    )
+            return
+
+        lines = []
         if info is not None:
-            self.update_info = info
-            self.status.configure(text=f"发现新版本 v{info.version}", fg=ACCENT)
-            self.update_btn.configure(text=f"更新 v{info.version}", fg=ACCENT)
-            if manual:
-                from tkinter import messagebox
+            lines.append(f"· 软件本体：v{__version__} → v{info.version}")
+        if lib_new:
+            lines.append(f"· 资料库：{current.version} → {library.version_of(remote)}")
+        body = "发现更新：\n\n" + "\n".join(lines)
+        body += (
+            "\n\n确认后立即开始下载，软件下完会自动重启。"
+            if info is not None
+            else "\n\n确认后立即更新资料库。"
+        )
+        if not messagebox.askyesno("发现更新", body, parent=self._dialog_parent()):
+            self.status.configure(text="已取消更新", fg=MUTED)
+            return
 
-                messagebox.showinfo(
-                    "发现新版本",
-                    f"v{info.version}\n\n{info.notes[:800]}",
-                    parent=self.root,
-                )
+        # 资料库小，先装；软件大，随后下载（进度在状态栏）
+        if lib_new:
+            try:
+                self._after_library_installed(library.install(remote))
+            except Exception as exc:
+                messagebox.showerror("资料库更新失败", str(exc), parent=self.root)
+        if info is not None:
+            self._start_update(info)
         else:
-            self.update_btn.configure(text="更新")
-            self.status.configure(text="已是最新版本" if manual else "更新检查完成", fg=MUTED)
+            self.status.configure(text="资料库已更新", fg=OK)
 
-    def _update_failed(self, message: str, manual: bool) -> None:
-        self.updating = False
-        self.update_btn.configure(state="normal", text="更新")
-        if manual:
-            self.status.configure(text=f"更新失败：{message[:80]}", fg=BAD)
-
-    def _download_update(self) -> None:
-        if self.update_info is None:
-            return
-        from tkinter import messagebox
-
-        if not messagebox.askyesno(
-            "更新",
-            f"更新到 v{self.update_info.version}？\n应用会自动退出、替换文件并重启。",
-            parent=self.root,
-        ):
-            return
-        self.status.configure(text="下载更新中…", fg=WARN)
-        self.update_btn.configure(state="disabled")
+    def _start_update(self, info: UpdateInfo) -> None:
+        """确认已经点过了，这里直接开下，不再二次询问。"""
         self.updating = True
-        info = self.update_info
+        self.update_info = info
+        self.status.configure(text="下载更新中…", fg=WARN)
 
         def progress(received: int, total: int | None) -> None:
             mb = received / (1024 * 1024)
@@ -897,9 +850,14 @@ class SidePanel:
                 self.root.after(800, self.close)
             except Exception as exc:
                 message = str(exc)
-                self.root.after(0, lambda: self._update_failed(message, True))
+                self.root.after(0, lambda: self._update_failed(message))
 
         threading.Thread(target=worker, daemon=True).start()
+
+    def _update_failed(self, message: str) -> None:
+        self.updating = False
+        self.status.configure(text=f"更新失败：{message[:80]}", fg=BAD)
+        messagebox.showerror("更新失败", message, parent=self.root)
 
     def _initial_scan_hint(self) -> None:
         if not self.hwnd:
@@ -994,7 +952,7 @@ class SidePanel:
                 self.game,
                 self.preset_path,
                 on_saved=self._on_preset_saved,
-                on_check_library=self.check_library,
+                on_check_updates=self.check_updates,
                 on_closed=self._on_editor_closed,
                 library_info=self.library_info,
             )
